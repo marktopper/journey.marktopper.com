@@ -182,6 +182,8 @@ export function followCity() {
       scrollBy(0, city.getBoundingClientRect().bottom - rect.bottom);
     request();
   }
+  // A direct chapter link may settle before the rider sprites arrive.
+  for (const image of city.querySelectorAll('.helmet, .jacket')) image.addEventListener('load', request);
   document.addEventListener('motion-change', layout);
   window.addEventListener('resize', layout);
   window.addEventListener('scroll', request, { passive: true });

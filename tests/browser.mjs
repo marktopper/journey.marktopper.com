@@ -18,12 +18,31 @@ try {
       if (r.status() >= 400) errors.push(r.url());
     });
     page.setDefaultTimeout(4500);
-    await page.goto(url + '?season=easter#devices');
+    let release;
+    if (width === 390) {
+      const delayed = new Promise((resolve) => {
+        release = resolve;
+      });
+      await page.route('**/cyclist-*.webp', async (route) => {
+        await delayed;
+        await route.continue();
+      });
+    }
+    await page.goto(url + '?season=easter#devices', { waitUntil: 'domcontentloaded' });
     const active = async (slug) => page.locator('#' + slug + '.active').waitFor();
     await active('devices');
     if (width === 390) {
-      await page.waitForFunction(() => document.querySelector('.helmet').complete);
       const rider = () => page.locator('canvas').evaluate((canvas) => canvas.toDataURL());
+      await page.waitForTimeout(300);
+      const placeholder = await rider();
+      release();
+      await page.waitForFunction(() =>
+        ['.helmet', '.jacket'].every((s) => document.querySelector(s).naturalWidth > 0),
+      );
+      await page.waitForFunction(
+        (blank) => document.querySelector('canvas').toDataURL() !== blank,
+        placeholder,
+      );
       const initial = await rider();
       await page.evaluate(() => scrollBy(0, 810));
       await active('company');
