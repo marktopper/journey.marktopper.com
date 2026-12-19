@@ -53,18 +53,24 @@ try {
       const touch = await page.context().newCDPSession(page);
       const before = await page.evaluate(() => scrollY);
       const bikeBefore = await page.locator('canvas').evaluate((bike) => bike.style.transform);
-      await touch.send('Input.synthesizeScrollGesture', {
-        x: 180,
-        y: 370,
-        yDistance: -245,
-        speed: 750,
-        gestureSourceType: 'touch',
-      });
+      const swipe = () =>
+        touch.send('Input.synthesizeScrollGesture', {
+          x: 180,
+          y: 370,
+          yDistance: -245,
+          speed: 750,
+          gestureSourceType: 'touch',
+        });
+      await swipe();
       assert.ok((await page.evaluate(() => scrollY)) > before + 180, 'Swipe did not scroll');
       await page.waitForFunction(
         (start) => document.querySelector('canvas').style.transform !== start,
         bikeBefore,
       );
+      for (let count = 1; count < 4 && !(await page.locator('#company.active').count()); count++) {
+        await swipe();
+      }
+      await active('company');
       await touch.detach();
     }
     for (const slug of ['devices', 'hooks', 'tests', 'puzzible']) {
