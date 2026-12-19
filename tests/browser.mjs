@@ -52,6 +52,7 @@ try {
     if (width === 390 && ['chrome', 'chromium'].includes(engine)) {
       const touch = await page.context().newCDPSession(page);
       const before = await page.evaluate(() => scrollY);
+      const bikeBefore = await page.locator('canvas').evaluate((bike) => bike.style.transform);
       await touch.send('Input.synthesizeScrollGesture', {
         x: 180,
         y: 370,
@@ -59,7 +60,11 @@ try {
         speed: 750,
         gestureSourceType: 'touch',
       });
-      assert.ok((await page.evaluate(() => scrollY)) > before + 180, 'Swipe did not move the bike');
+      assert.ok((await page.evaluate(() => scrollY)) > before + 180, 'Swipe did not scroll');
+      await page.waitForFunction(
+        (start) => document.querySelector('canvas').style.transform !== start,
+        bikeBefore,
+      );
       await touch.detach();
     }
     for (const slug of ['devices', 'hooks', 'tests', 'puzzible']) {
