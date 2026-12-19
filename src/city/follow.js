@@ -62,13 +62,32 @@ export function followCity() {
       remember(i);
     }
   }
+  // The desk can already be visible when a resize moves the sticky boundary.
+  let deskOffset,
+    readingOffset = 0,
+    layoutWidth;
   function render(now) {
     frame = 0;
+    if (layoutWidth !== innerWidth) return; // Wait for layout to restore the previous chapter.
     const rect = city.getBoundingClientRect();
+    const remaining = $('#arrival').getBoundingClientRect().top - header();
+    const available = Math.max(1, innerHeight - header());
+    // During the handoff preserve the fraction of the window still on the road.
+    // Once reading the ending preserve the pixel offset into its text.
+    deskOffset =
+      remaining <= 2
+        ? Math.min(0, remaining)
+        : remaining <= available
+          ? remaining / available
+          : undefined;
     const before = rect.top > header() + 1;
     const after = rect.bottom <= header() + 2;
     if (!paced) {
       const current = chapters.findIndex((c) => c.getBoundingClientRect().bottom > header());
+      if (current >= 0) {
+        const article = chapters[current].getBoundingClientRect();
+        readingOffset = clamp((header() - article.top) / article.height);
+      }
       markChapter(before ? -1 : after || current < 0 ? stops.length : current);
       return;
     }
@@ -155,10 +174,10 @@ export function followCity() {
     if (focus) (el.id === 'home' ? $('.brand') : el).focus({ preventScroll: true });
   }
   function layout() {
-    const rect = city.getBoundingClientRect();
-    const inside = rect.top <= header() + 2 && rect.bottom > header() + 10;
-    const old = paced,
-      prev = old ? index : chapters.findIndex((c) => c.getBoundingClientRect().bottom > header());
+    const old = paced;
+    const changedWidth = layoutWidth !== innerWidth;
+    layoutWidth = innerWidth;
+    const prev = marked;
     paced =
       !!paint &&
       !document.body.classList.contains('paused') &&
@@ -171,15 +190,22 @@ export function followCity() {
     travel = distance(finish) * scale;
     city.style.setProperty('--trip', travel + 'px');
     if (!paced) for (const egg of city.querySelectorAll('.egg')) egg.tabIndex = 0;
-    if (!old && !paced) {
-      request();
-      return;
+    // Use the last rendered location. Measurements taken after rotation
+    // already reflect the new height of the studio and reading illustrations.
+    if (deskOffset != null && (prev === stops.length || (old && paced))) {
+      const offset = deskOffset > 0 ? deskOffset * (innerHeight - header()) : deskOffset;
+      scrollBy(0, $('#arrival').getBoundingClientRect().top - header() - offset);
+    } else if (stops[prev]) {
+      if (old && paced) {
+        const target = Math.max(distance(at), distance(stops[prev].at) + 1);
+        scrollBy(0, city.getBoundingClientRect().top - header() + target * scale);
+      } else if (old !== paced) {
+        jump(stops[prev].slug, false);
+      } else if (changedWidth) {
+        const article = chapters[prev].getBoundingClientRect();
+        scrollBy(0, article.top - header() + article.height * readingOffset);
+      }
     }
-    if (inside && prev >= 0) {
-      if (old && paced) scrollBy(0, rect.top - header() + distance(at ?? top) * scale);
-      else jump(stops[prev].slug, false);
-    } else if (rect.bottom <= header() + 10)
-      scrollBy(0, city.getBoundingClientRect().bottom - rect.bottom);
     request();
   }
   // A direct chapter link may settle before the rider sprites arrive.

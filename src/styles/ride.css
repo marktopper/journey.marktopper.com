@@ -164,6 +164,7 @@ p {
   font-size: 15px;
 }
 #city {
+  display: flow-root;
   position: relative;
   overflow-anchor: none;
 }
@@ -376,7 +377,7 @@ body:has(dialog[open]) * {
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  h2 {
+  [data-paced] h2 {
     font-size: 32px;
   }
 }
@@ -533,7 +534,7 @@ body:not(.ready) .side {
   [data-paced] .stop {
     overscroll-behavior: auto;
   }
-  .steps {
+  [data-paced] .steps {
     margin-top: 5px;
   }
 }
@@ -759,4 +760,11 @@ body:not(.ready) #review {
 #city .world,
 #city canvas {
   will-change: transform;
+}
+/* The script-free edition has no motion control, so keep its artwork still. */
+body:not(.ready) *,
+body:not(.ready) *::before,
+body:not(.ready) *::after {
+  animation: none !important;
+  transition: none !important;
 }
