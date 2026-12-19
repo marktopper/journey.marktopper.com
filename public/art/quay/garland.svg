@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 96" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffec89"/>
+      <stop offset=".23" stop-color="#ff9124" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ff8515" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bulb">
+      <circle cy="8" r="15" fill="url(#halo)"/>
+      <path d="M-2 0h4v5h-4z" fill="#381731"/>
+      <path d="M-3 5h6v6h-6zM-2 11h4v2h-4z" fill="#fff1a1"/>
+      <path d="M-2 6h2v4h-2z" fill="#fff"/>
+    </g>
+    <g id="strand">
+      <path d="M0 9Q80 82 160 9" fill="none" stroke="#321830" stroke-width="3"/>
+      <use xlink:href="#bulb" x="8" y="16"/><use xlink:href="#bulb" x="32" y="32"/>
+      <use xlink:href="#bulb" x="55" y="42"/><use xlink:href="#bulb" x="80" y="45"/>
+      <use xlink:href="#bulb" x="105" y="42"/><use xlink:href="#bulb" x="128" y="32"/>
+      <use xlink:href="#bulb" x="152" y="16"/>
+    </g>
+  </defs>
+  <use xlink:href="#strand" transform="scale(.84 1)"/>
+  <use xlink:href="#strand" transform="translate(134) scale(1.05 1.15)"/>
+  <use xlink:href="#strand" transform="translate(302) scale(1.07 1.2)"/>
+  <use xlink:href="#strand" transform="translate(473) scale(1.04 1)"/>
+</svg>

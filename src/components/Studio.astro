@@ -1,0 +1,129 @@
+---
+import { stops } from '../story.js';
+---
+
+<div class="room">
+  <div
+    class="illustration"
+    role="img"
+    aria-label="A pixel-art Copenhagen attic with a vintage computer, a radio and a bobblehead of Mark overlooking the harbor."
+  >
+    <div class="outside">
+      <div class="sky depth">
+        <img src="/studio-scene/sunset.webp" alt="" fetchpriority="high" />
+        <img id="midnight" data-src="/studio-scene/midnight.webp" alt="" />
+        <img class="cloud" src="/studio-scene/cloud.webp" alt="" />
+        <i class="sun"></i>
+        <img class="cloud wisp" src="/studio-scene/cloud.webp" alt="" />
+        <i class="moon"></i>
+        <div class="stars">
+          {Array.from({ length: 18 }, (_, i) => (
+            <i
+              style={`left:${(i * 19) % 98}%;top:${5 + ((i * 11) % 62)}%;animation-delay:-${i * 0.38}s`}
+            ></i>
+          ))}
+        </div>
+      </div>
+      <div class="quay depth">
+        <img class="water" src="/studio-scene/canal.webp" alt="" />
+        <img class="skyline" src="/studio-scene/skyline.webp" alt="" fetchpriority="high" />
+        <div class="ripples">
+          {Array.from({ length: 48 }, (_, i) => (
+            <i style={`left:${(i * 37) % 99}%;top:${(i * 17) % 97}%;animation-delay:-${i * 0.43}s`}></i>
+          ))}
+        </div>
+        <img class="boat" src="/studio-scene/boat.webp" alt="" />
+        <img class="boat second" src="/studio-scene/boat.webp" alt="" />
+      </div>
+      <div class="flurry"></div>
+    </div>
+    <img class="attic" src="/studio-scene/attic.webp" alt="" fetchpriority="high" />
+    <div class="mullions">
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <img class="monstera" src="/studio-scene/monstera.webp" alt="" />
+    <img class="shelf-ivy" src="/studio-scene/ivy.webp" alt="" />
+    <img class="hanging" src="/studio-scene/hanging.webp" alt="" />
+    <img class="rafter" src="/studio-scene/pothos.webp" alt="" />
+  </div>
+  <div class="workspace depth">
+    <img class="desk" src="/studio-scene/desk.webp" alt="" />
+    <img class="speaker left" src="/studio-scene/speaker.webp" alt="" />
+    <img class="speaker right" src="/studio-scene/speaker.webp" alt="" />
+    <img class="computer" src="/studio-scene/computer.webp" alt="" fetchpriority="high" />
+    <div class="scan"></div>
+    <img class="trailing" src="/studio-scene/ivy.webp" alt="" />
+    <img class="keyboard" src="/studio-scene/keyboard.webp" alt="" />
+    <img class="tapes" src="/studio-scene/tapes.webp" alt="" />
+    <div class="friday-drink" hidden>
+      <span class="beer">✦</span>
+      <div class="friday-note" role="img" aria-label="It’s Friday. Log off!"></div>
+    </div>
+    <img class="coffee" src="/studio-scene/coffee.svg" alt="" />
+    <div class="steam">
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <img class="boombox" src="/studio-scene/radio.webp" alt="" />
+    <div class="figurine" aria-hidden="true" style="--toy: url(/studio-scene/mark/1.webp)">
+      <script is:inline>
+        // Pick once before paint. With scripts off the original shirt stays visible.
+        {
+          const number = 1 + Math.floor(Math.random() * 10);
+          document.currentScript.parentElement.style.setProperty(
+            '--toy',
+            'url(/studio-scene/mark/' + number + '.webp)',
+          );
+        }
+      </script>
+      <i class="base"></i>
+      <i class="legs"></i>
+      <i class="shirt"></i>
+      <i class="spring"></i>
+      <i class="head"></i>
+      <i class="arms"></i>
+    </div>
+    <button class="egg" aria-label="Collect Easter egg on the monitor"></button>
+    <button
+      class="hot pc"
+      hidden
+      aria-label="Open the route map"
+      aria-haspopup="dialog"
+      aria-controls="desktop"
+    >
+      <span>Route map</span>
+    </button>
+    <button class="hot radio" hidden aria-pressed="false" aria-label="Studio radio">
+      <span>Studio radio</span>
+    </button>
+    <button
+      class="hot bobblehead"
+      hidden
+      aria-label="Random stop — tap Mark’s bobblehead or drag to bounce"
+      aria-controls="post-pick"
+      aria-expanded="false"
+    >
+      <span>Random stop</span>
+    </button>
+    <div
+      id="post-pick"
+      hidden
+      data-posts={JSON.stringify(stops.map(({ slug, title }) => ({ slug, title })))}
+    >
+      <div aria-live="polite" aria-atomic="true">
+        <a>
+          <small>A detour</small>
+          <span></span> →
+        </a>
+      </div>
+      <button aria-label="Close stop suggestion">×</button>
+    </div>
+  </div>
+  <div class="foreground depth">
+    <img class="chair" src="/studio-scene/chair.webp" alt="" />
+    <img class="pothos" src="/studio-scene/pothos.webp" alt="" />
+  </div>
+</div>

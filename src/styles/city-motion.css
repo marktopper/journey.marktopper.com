@@ -1,0 +1,344 @@
+/* Small sprites share the map's coordinate system and never move the camera.
+   The two large paintings stay static. Only visible sprites start a loop. */
+#city .detail {
+  position: absolute;
+  pointer-events: none;
+  /* Observe the full vertical travel, including on reverse scroll. Padding
+     extends the stationary box without changing the sprite's dimensions. */
+  --reach: 3cqw;
+  box-sizing: content-box;
+  padding-block: var(--reach);
+  margin-top: calc(-1 * var(--reach));
+  --beat: none;
+  --rest: 1;
+  --loop: none;
+}
+#city :is(.festival, [data-part="gull"]) {
+  --reach: 16cqw; /* bat flight rises 106 units on the 724-unit map */
+}
+/* The observed box stays put even when the sprite crosses the viewport edge. */
+#city .detail:not(.mounted)::before {
+  content: '';
+  position: absolute;
+  inset: var(--reach) 0;
+  background: var(--art) center / 100% 100% no-repeat;
+  transform-origin: inherit;
+  opacity: var(--rest);
+}
+/* Keep these moving parts decoded and anchored even when the observer pauses them. */
+#city .mounted > img {
+  top: var(--reach);
+  left: 0;
+  height: calc(100% - 2 * var(--reach));
+  transform-origin: inherit;
+}
+#city [data-part="departure"] { --reach: 64cqw; --loop: take-off 26s linear; --rest: 0; }
+#city [data-part="pennant"] { --loop: flag-breeze 5s ease-in-out; transform-origin: 3% 50%; }
+#city [data-part="gull"] {
+  --loop: gull-glide 13s linear;
+  --beat: gull-wings 1.9s ease-in-out infinite;
+  --rest: 0;
+}
+#city [data-part="smoke"] { --loop: chimney-wisp 7s ease-out; --rest: 0; }
+#city [data-part="sweep"] { --loop: city-turn 60s steps(60); }
+#city [data-part="gleam"] { --loop: shop-glint 5.2s ease-in-out; --rest: 0; }
+#city [data-part="signal"] { --loop: tower-pulse 3.1s ease-in-out; }
+#city [data-part="baggage"] { --loop: luggage-run 15s ease-in-out; }
+#city [data-part="spool"] { --loop: sew 3.8s ease-in-out; }
+#city [data-part="cursor"] { --loop: terminal-type 4s steps(4); }
+#city [data-part="reflection"] { --loop: window-light 7s ease-in-out; --rest: 0; }
+#city [data-part="telescope"] {
+  transform-origin: 26.415% 75.61%; /* brass pivot at (28, 62) */
+  --loop: stargaze 16s ease-in-out;
+}
+#city [data-part="rotor"] { --loop: city-turn 3.4s linear; }
+#city [data-part="bookshop"] {
+  --loop: book-tide 8s ease-in-out;
+  --art: url(/art/copenhagen/bookshop.svg);
+}
+[data-season="blossom"] #city [data-part="bookshop"] { --art: url(/art/copenhagen/bookshop-blossom.svg); }
+[data-season="autumn"] #city [data-part="bookshop"] { --art: url(/art/copenhagen/bookshop-autumn.svg); }
+[data-season="constitution"] #city [data-part="bookshop"] { --art: url(/art/copenhagen/bookshop-constitution.svg); }
+[data-season="christmas"] #city [data-part="bookshop"] { --art: url(/art/copenhagen/bookshop-christmas.svg); }
+[data-season="new-year"] #city [data-part="bookshop"] { --art: url(/art/copenhagen/bookshop-new-year.svg); }
+#city [data-part="ripples"] { --loop: water-spark 5s ease-in-out; --rest: .48; }
+
+#city :is(.regatta, .festival, .pine, .fireworks) { display: none; }
+[data-season="christmas"] #city .pine {
+  display: block;
+  --art: url(/art/copenhagen/fairy.svg);
+  --loop: tree-lights 5s ease-in-out;
+}
+[data-season="new-year"] #city :is(.regatta, .fireworks) {
+  display: block;
+  --art: url(/art/copenhagen/burst.svg);
+  --loop: harbour-burst 5s ease-out;
+}
+[data-season="new-year"] #city .fireworks {
+  --art: url(/art/copenhagen/spark.svg);
+  --loop: harbour-burst 4.3s ease-out;
+}
+[data-season="summer"] #city .regatta:is(.sailing, .ferry) {
+  display: block;
+  --art: url(/art/copenhagen/sail.svg);
+  --loop: canal-sail 9s ease-in-out;
+}
+[data-season="summer"] #city .regatta.ferry {
+  --art: url(/art/copenhagen/ferry.svg);
+  --loop: ferry-trip 12s ease-in-out;
+}
+:is([data-season="easter"], [data-season="blossom"], [data-season="summer"],
+    [data-season="autumn"], [data-season="constitution"], [data-season="halloween"]) #city .festival {
+  display: block;
+}
+[data-season="easter"] #city .festival {
+  --art: url(/art/copenhagen/chicks.svg);
+  --loop: chick-hop 5s ease-in-out;
+}
+[data-season="constitution"] #city .festival {
+  --art: url(/art/copenhagen/dannebrog.svg);
+  transform-origin: 19% 90%;
+  --loop: flag-breeze 5s ease-in-out;
+}
+[data-season="blossom"] #city .festival {
+  --art: url(/art/copenhagen/petals.svg);
+  --loop: windblown 10s ease-in-out;
+}
+[data-season="autumn"] #city .festival {
+  --art: url(/art/copenhagen/maple.svg);
+  --loop: windblown 9s ease-in-out;
+}
+[data-season="halloween"] #city .festival {
+  --art: url(/art/copenhagen/bat.svg);
+  --rest: .85;
+  --beat: bat-wings .88s ease-in-out infinite alternate;
+  --loop: bat-flight 12s ease-in-out;
+}
+[data-season="summer"] #city .festival {
+  --art: url(/art/copenhagen/wings.svg);
+  --rest: .85;
+  --beat: wingbeat .88s ease-in-out infinite alternate;
+  --loop: garden-flight 11s ease-in-out;
+}
+/* The city view clips both ends of each crossing. Travel one map width
+   plus the sprite width before resetting beyond the opposite edge. */
+#city .channel {
+  --art: var(--vessel);
+  --loop: harbour-crossing var(--duration) linear;
+  --rest: 0;
+}
+#city [data-part="glints"] { --loop: water-shimmer 4.5s ease-in-out; --rest: .32; }
+@keyframes harbour-crossing {
+  from { opacity: 1; transform: translateX(-101%); }
+  to { opacity: 1; transform: translateX(101cqw); }
+}
+@keyframes water-shimmer {
+  0%, 100% { opacity: .14; transform: translate(-2%, -3%) scaleY(.8); }
+  45% { opacity: .89; transform: translate(2%, 5%) scaleY(1.13); }
+  75% { opacity: .48; transform: translate(-1%, 2%); }
+}
+
+/* A second, higher plane gives each neighbourhood a seasonal silhouette. */
+#city .breeze {
+  --reach: 19cqw;
+  --art: url(/art/copenhagen/gull.svg);
+  --loop: harbour-wind 11s ease-in-out;
+  --rest: 0;
+}
+#city .breeze::before { background-size: contain; }
+body:not([data-season]) #city .breeze {
+  --beat: gull-wings 1.65s ease-in-out infinite;
+}
+[data-season="new-year"] #city .breeze {
+  --art: url(/art/copenhagen/spark.svg);
+  --loop: harbour-burst 5s ease-out;
+}
+#city .lantern, [data-season="christmas"] #city .breeze { display: none; }
+[data-season="christmas"] #city .lantern {
+  display: block;
+  --art: url(/art/copenhagen/lantern.svg);
+  --rest: 1;
+  --loop: lantern-sway 12s ease-in-out;
+}
+[data-season="constitution"] #city .breeze {
+  --art: url(/art/copenhagen/kite.svg);
+  --loop: harbour-wind 10s ease-in-out;
+}
+[data-season="easter"] #city .breeze, [data-season="summer"] #city .breeze {
+  --art: url(/art/copenhagen/wings.svg);
+  --rest: .85;
+  --beat: wingbeat .88s ease-in-out infinite alternate;
+  --loop: garden-flight 14s ease-in-out;
+}
+[data-season="halloween"] #city .breeze {
+  --art: url(/art/copenhagen/bat.svg);
+  --rest: .85;
+  --beat: bat-wings .88s ease-in-out infinite alternate;
+  --loop: bat-flight 15s ease-in-out;
+}
+[data-season="blossom"] #city .breeze { --art: url(/art/copenhagen/petals.svg); --loop: gust 9s ease-in-out; }
+[data-season="autumn"] #city .breeze { --art: url(/art/copenhagen/maple.svg); --loop: gust 8s ease-in-out; }
+@keyframes gust {
+  0%, 100% { opacity: 0; }
+  15%, 79% { opacity: 1; }
+  0% { transform: translate(-115%, -130%) rotate(-85deg); }
+  38% { transform: translate(30%, -55%) rotate(54deg); }
+  68% { transform: translate(-10%, 18%) rotate(147deg); }
+  100% { transform: translate(130%, 83%) rotate(260deg); }
+}
+@keyframes lantern-sway {
+  0%, 100% { transform: translate(-11%, 4%) rotate(-3deg); }
+  40% { transform: translate(10%, -21%) rotate(4deg); }
+  72% { transform: translate(3%, -6%); }
+}
+@keyframes harbour-wind {
+  0%, 100% { opacity: 0; }
+  15%, 80% { opacity: 1; }
+  0% { translate: -150% 27%; rotate: -10deg; }
+  32% { translate: -35% -98%; rotate: 12deg; }
+  64% { translate: 54% -39%; rotate: 17deg; }
+  100% { translate: 170% -133%; rotate: -8deg; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Use the two stationary boats only on the static map. */
+  [data-season="summer"] #city .regatta:is(.sailing, .ferry) { display: none; }
+  [data-season="summer"] #city .channel.sailing { --art: url(/art/copenhagen/sail.svg); }
+  #city .mounted > img { animation: var(--loop) infinite paused; }
+  body:not(.paused):not(:has(#desktop[open])) #city .mounted.visible > img {
+    animation-play-state: running;
+  }
+  #city .detail.visible:not(.mounted)::before {
+    animation: var(--loop) infinite, var(--beat);
+    animation-delay: var(--phase);
+  }
+  body:is(.paused, :has(#desktop[open])) #city .detail.visible::before {
+    animation-play-state: paused;
+  }
+}
+/* Keep translation outside the wing scale so a flap never moves the flight path. */
+@keyframes gull-glide {
+  0%, 74%, 100% { opacity: 0; }
+  14%, 58% { opacity: .94; }
+  0% { translate: -240% 130%; rotate: -12deg; }
+  38% { translate: 0 -20%; rotate: 0deg; }
+  74%, 100% { translate: 250% -70%; rotate: 9deg; }
+}
+@keyframes gull-wings {
+  0%, 47%, 100% { scale: 1 1; }
+  22% { scale: .93 -.78; }
+  75% { scale: 1 .62; }
+}
+/* The jet artwork already pitches up 15 degrees. Ease into the climb
+   over the bridge, then level out beyond the terminal. */
+@keyframes take-off {
+  0%   { opacity: 1; transform: translate(102cqw, 0) rotate(-8deg) scale(1.13); }
+  15%  { opacity: 1; transform: translate(83cqw, -3cqw) rotate(3deg) scale(1.09); }
+  30%  { opacity: 1; transform: translate(65cqw, -13cqw) rotate(19deg) scale(1.04); }
+  55%  { opacity: 1; transform: translate(37cqw, -35cqw) rotate(21deg) scale(.96); }
+  80%  { opacity: 1; transform: translate(9cqw, -54cqw) rotate(13deg) scale(.88); }
+  100% { opacity: 1; transform: translate(-17cqw, -62cqw) rotate(1deg) scale(.82); }
+}
+@keyframes ferry-trip {
+  0%, 100% { transform: translate(-27%, 1%); }
+  50% { transform: translate(27%, -3%); }
+}
+@keyframes city-turn { to { transform: rotate(1turn); } }
+@keyframes chimney-wisp {
+  0% { opacity: 0; transform: translate(-9%, 34%) scale(.36); }
+  26% { opacity: .46; }
+  68% { opacity: .23; transform: translate(17%, -11%) scale(.91); }
+  100% { opacity: 0; transform: translate(45%, -46%) scale(1.3); }
+}
+@keyframes shop-glint {
+  0%, 62%, 95%, 100% { opacity: 0; transform: scale(.2); }
+  78% { opacity: .96; transform: scale(1) rotate(90deg); }
+}
+@keyframes tower-pulse {
+  0%, 20%, 62%, 100% { opacity: .14; }
+  38% { opacity: 1; }
+}
+/* Follow the -3 degree apron line, turning the tug to face the return trip. */
+/* Flip the parked sprite in one step. Interpolating through scaleX(0)
+   makes the entire luggage train vanish at each turnaround. */
+@keyframes luggage-run {
+  0%, 9%, 100% { transform: translate(0, 0) scaleX(1); }
+  41% { transform: translate(-110%, 14%) scaleX(1); animation-timing-function: step-end; }
+  47%, 55% { transform: translate(-110%, 14%) scaleX(-1); }
+  87% { transform: translate(0, 0) scaleX(-1); animation-timing-function: step-end; }
+}
+@keyframes sew {
+  0%, 18% { transform: rotate(0); }
+  44%, 59% { transform: rotate(1turn); }
+  90%, 100% { transform: rotate(3turn); }
+}
+@keyframes terminal-type {
+  0%, 25% { opacity: 1; transform: translateX(0); }
+  70%, 86% { opacity: 1; transform: translateX(200%); }
+  87%, 100% { opacity: 0; transform: translateX(200%); }
+}
+@keyframes window-light {
+  0%, 24% { opacity: 0; transform: translate(0, 0); }
+  40%, 65% { opacity: .43; }
+  80%, 100% { opacity: 0; transform: translate(365%, 24%); }
+}
+@keyframes stargaze {
+  0%, 15%, 94%, 100% { transform: rotate(0); }
+  36%, 49% { transform: rotate(-15deg); }
+  70%, 79% { transform: rotate(9deg); }
+}
+@keyframes book-tide {
+  0%, 100% { transform: translateY(-1.3%) rotate(-.65deg); }
+  50% { transform: translateY(1.1%) rotate(.6deg); }
+}
+@keyframes water-spark {
+  0%, 100% { opacity: .15; transform: translate(-9%, -8%) scaleX(.78); }
+  46% { opacity: .85; transform: translate(7%, 6%) scaleX(1.12); }
+}
+@keyframes tree-lights {
+  0%, 100% { opacity: .12; }
+  38%, 52% { opacity: 1; }
+  73% { opacity: .42; }
+}
+@keyframes harbour-burst {
+  0%, 72%, 100% { opacity: 0; }
+  0%, 8% { transform: scale(.08); }
+  17%, 38% { opacity: .96; }
+  30% { transform: scale(.95); }
+  72%, 100% { transform: translateY(12%) scale(1.11); }
+}
+@keyframes canal-sail {
+  0%, 100% { transform: translate(-12%, 1%) rotate(-3deg); }
+  27%, 74% { transform: translate(0, -3%) rotate(2deg); }
+  50% { transform: translate(15%, 1%) rotate(-2deg); }
+}
+@keyframes chick-hop {
+  0%, 15%, 39%, 100% { transform: translateY(0); }
+  21% { transform: translateY(-22%) rotate(-6deg); }
+  27% { transform: translateY(0) scaleY(.95); }
+  33% { transform: translateY(-14%) rotate(3deg); }
+}
+@keyframes flag-breeze {
+  0%, 100% { transform: skewY(-6deg) scaleX(.89); }
+  40% { transform: skewY(4deg); }
+  74% { transform: skewY(-2deg) scaleX(.78); }
+}
+@keyframes windblown {
+  0%, 100% { opacity: 0; }
+  0% { transform: translate(-62%, -181%) rotate(-50deg); }
+  16%, 84% { opacity: 1; }
+  32% { transform: translate(47%, -110%) rotate(52deg); }
+  63% { transform: translate(-12%, -42%) rotate(-20deg); }
+  88%, 100% { transform: translate(64%, 11%) rotate(113deg); }
+}
+@keyframes garden-flight {
+  0%, 100% { translate: -15% -38%; rotate: -7deg; }
+  30% { translate: 25% -72%; rotate: 9deg; }
+  65% { translate: 6% -17%; rotate: -6deg; }
+}
+@keyframes bat-flight {
+  0%, 100% { translate: -35% -93%; rotate: -6deg; }
+  38% { translate: 43% -130%; rotate: 8deg; }
+  72% { translate: 8% -64%; rotate: -7deg; }
+}
+@keyframes wingbeat { from { scale: .68; } to { scale: .35 .68; } }
+@keyframes bat-wings { from { scale: .76; } to { scale: .7 .28; } }

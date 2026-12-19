@@ -1,0 +1,256 @@
+---
+import '@fontsource-variable/dm-sans/index.css';
+import '@fontsource/silkscreen/latin-400.css';
+import Studio from '../components/Studio.astro';
+import Copenhagen from '../components/Copenhagen.astro';
+import School from '../components/School.astro';
+import '../styles/studio.css';
+import '../styles/hot.css';
+import '../styles/seasons.css';
+import '../styles/ride.css';
+import { position } from '../city/route.js';
+import { lane } from '../city/north.js';
+import { districts, stops } from '../story.js';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/studio-scene/coffee.svg" />
+    <title>By bike through Copenhagen — Mark Topper Diderichsen</title>
+    <meta
+      name="description"
+      content="Ride through my life as a developer, from a tiny PHP helper to the systems behind Copenhagen Airport and Eupry."
+    />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:title" content="Take a ride with Mark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={new URL('/ride.jpg', Astro.site)} />
+  </head>
+  <body id="home">
+    <header class="mast">
+      <a href="#home" class="brand">
+        <b>✦</b> Mark Topper
+      </a>
+      <nav class="panel" hidden>
+        <button id="light" aria-pressed="false">
+          <span>Night</span>
+        </button>
+        <button id="sound" aria-pressed="false">
+          <span>Radio</span>
+        </button>
+        <button id="rain" aria-pressed="false">
+          Rain
+        </button>
+        <button id="motion">Read mode</button>
+        <button id="map">Route ↗</button>
+      </nav>
+      <i id="progress"></i>
+    </header>
+    <main>
+      <section id="hero">
+        <Studio />
+        <div class="intro">
+          <small>Copenhagen &nbsp; / &nbsp; A developer’s story</small>
+          <h1>
+            Take a ride
+            <br />
+            with&nbsp;<em>Mark.</em>
+          </h1>
+          <p>
+            I’m Mark Topper Diderichsen. Follow my bike from a few lines of PHP to the systems behind a
+            city in motion.
+          </p>
+          <a class="cta" href="#school">
+            Start the ride ↓
+          </a>{' '}
+          <a href="#arrival">Skip to the end</a>
+          <a id="resume" hidden></a>
+        </div>
+      </section>
+      <output id="studio-status" aria-live="polite"></output>
+      <Copenhagen>
+        <School slot="north" />
+        <div class="notes">
+          {stops.map((s, i) => (
+            <article class="stop" id={s.slug} data-at={s.at} tabindex="-1">
+              <div
+                class="still"
+                aria-hidden="true"
+                style={{
+                  '--view': (s.at < 150 ? lane(s.at)[1] / 1260 : position(s.at)[1] / 2662) * 100 + '%',
+                  '--scene':
+                    s.at < 150
+                      ? 'url(/school.svg)'
+                      : 'url(/art/copenhagen/foreground.svg),url(/art/copenhagen/quays.svg)',
+                }}
+              ></div>
+              <small>
+                {String(i + 1).padStart(2, '0')} / {stops.length}　✦　{districts[s.district]}
+              </small>
+              <h2>{s.title}</h2>
+              <strong>{s.date}</strong>
+              <p>{s.line}</p>
+              <details>
+                <summary>Field notes</summary>
+                <p>{s.story}</p>
+                {s.url && <a href={s.url}>Visit the project ↗</a>}
+              </details>
+              {s.slug === 'devices' && (
+                <button class="side" data-side="window">
+                  Try the shop window ↗
+                </button>
+              )}
+              {s.slug === 'puzzible' && (
+                <button class="side" data-side="tiles">
+                  Visit the puzzle pier ↗
+                </button>
+              )}
+              {s.slug === 'tests' && (
+                <button class="side" data-side="lens">
+                  Look through the telescope ↗
+                </button>
+              )}
+              {s.slug === 'hooks' && (
+                <button class="side" data-side="parcel-office">
+                  Visit the parcel office ↗
+                </button>
+              )}
+              {s.slug === 'lamps' && (
+                <button class="side" id="surprise">
+                  Take a random detour ↗
+                </button>
+              )}
+              <noscript>
+                {
+                  {
+                    devices:
+                      'Shop window · A phone stacks the three shelves. A tablet can display them side by side.',
+                    hooks:
+                      'Parcel office · The extension moves from 1.0 to 1.1 while Voyager stays at 1.0.',
+                    puzzible:
+                      'Puzzle pier · The three panels of the harbor skyline fit together to reveal the city.',
+                    tests:
+                      'Telescope · In this ten-line example the full suite reaches eight lines. The file’s own test reaches only three.',
+                  }[s.slug]
+                }
+              </noscript>
+              <div class="steps">
+                <a href={'#' + (stops[i - 1]?.slug || 'home')} aria-label="Previous stop">
+                  ←
+                </a>
+                <a class="share" href={'#' + s.slug}>
+                  Stop link
+                </a>
+                <a href={'#' + (stops[i + 1]?.slug || 'arrival')}>Next stop →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Copenhagen>
+      <section id="arrival" tabindex="-1">
+        <div class="return" aria-hidden="true">
+          <img src="/studio-scene/attic.webp" alt="" loading="lazy" />
+          <img src="/studio-scene/desk.webp" alt="" loading="lazy" />
+          <img src="/studio-scene/computer.webp" alt="" loading="lazy" />
+          <img src="/studio-scene/coffee.svg" alt="" loading="lazy" />
+        </div>
+        <small>Back at the desk</small>
+        <h2>The light is still on.</h2>
+        <p>
+          I started by stopping a program to see a single value. At Eupry, I help keep a record of what
+          happened around it.
+        </p>
+        <p>Next on my desk for 2027 are GetPatched and HackerOS. Both are still taking shape.</p>
+        <div id="skyline" aria-hidden="true">
+          {stops.map((s, i) => (
+            <i style={'height:' + (36 + ((i * 19) % 56)) + 'px'}></i>
+          ))}
+        </div>
+        <div id="souvenirs"></div>
+        <button id="review">Route map ↗</button>
+        <a class="cta" href="#home">
+          Ride again ↑
+        </a>{' '}
+        <a href="https://marktopper.com">Mark’s site ↗</a>
+      </section>
+    </main>
+    <dialog id="desktop">
+      <form method="dialog">
+        <button>Close ×</button>
+      </form>
+      <h2>Route map</h2>
+      <a href="#home">Studio</a>
+      {stops.map((s, i) => (
+        <a href={'#' + s.slug}>
+          {i + 1}　{s.title}
+        </a>
+      ))}
+      <a href="#arrival">End of the ride</a>
+    </dialog>
+    <dialog id="window">
+      <form method="dialog">
+        <button>Back to the bike ×</button>
+      </form>
+      <h2>The shop window</h2>
+      <p>Same shop, different request. Switch devices to reflow the three shelves.</p>
+      <div class="device">
+        <span>🍎</span>
+        <span>🥖</span>
+        <span>🌷</span>
+      </div>
+      <button id="flip">Switch to tablet</button>
+    </dialog>
+    <dialog id="tiles">
+      <form method="dialog">
+        <button>Back to the bike ×</button>
+      </form>
+      <h2>Puzzle pier</h2>
+      <p>Turn each piece until the rooftops line up.</p>
+      <div class="tiles">
+        {['left', 'center', 'right'].map((x, i) => (
+          <button
+            aria-label={'Rotate tile ' + (i + 1)}
+            style={{ backgroundPosition: x + ' center' }}
+            data-turn={i + 1}
+          ></button>
+        ))}
+      </div>
+      <output aria-live="polite"></output>
+    </dialog>
+    <dialog id="lens">
+      <form method="dialog">
+        <button>Back to the bike ×</button>
+      </form>
+      <h2>Through the lens</h2>
+      <p>Example · Ten lines of code. How many did the tests reach?</p>
+      <meter min="0" max="10" value="8"></meter>
+      <p id="count" aria-live="polite">
+        Whole suite · 8 of 10
+      </p>
+      <button id="compare">Show only this file’s test</button>
+    </dialog>
+    <dialog id="parcel-office">
+      <form method="dialog">
+        <button>Back to the bike ×</button>
+      </form>
+      <h2>Parcel office</h2>
+      <p>
+        Try fitting a hook to Voyager. Install the extension, then update it. Watch which version changes
+        in this illustration.
+      </p>
+      <p>Voyager　1.0</p>
+      <p id="package" aria-live="polite">
+        Extension　—
+      </p>
+      <button id="install">Install extension</button>
+    </dialog>
+    <script>
+      import '../studio.js';
+    </script>
+  </body>
+</html>

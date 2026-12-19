@@ -1,0 +1,49 @@
+.hot {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: none;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  z-index: 1;
+}
+.hot:before,
+.hot:after {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 11px;
+  height: 11px;
+  background: #fff3aa;
+  box-shadow: 0 0 0 3px #241039;
+  transform: rotate(45deg);
+}
+.hot:after {
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: 2px solid #fff4bf;
+  box-shadow: 0 0 0 2px #34184faa;
+}
+.hot span {
+  position: absolute;
+  bottom: 100%;
+  background: #130624;
+  color: #fff4cf;
+  font: 600 16px var(--display);
+  padding: 5px 10px;
+  white-space: nowrap;
+  display: none;
+}
+.hot:is(:hover, :focus-visible) span {
+  display: block;
+}
+.hot:hover:before,
+.playing .radio:before {
+  background: #61ffe6;
+}
+.playing .radio:after {
+  border-color: #60ffdc;
+}

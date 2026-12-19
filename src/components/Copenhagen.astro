@@ -1,0 +1,369 @@
+---
+import { pines, pools, sites } from '../city/art/festivals.js';
+import '../styles/city-motion.css';
+
+// Positions share the painting's native coordinates at every viewport size.
+const width = 724;
+const height = 2662;
+const place = (x: number, y: number, w: number, h: number) => ({
+  left: (x / width) * 100 + '%',
+  top: (y / height) * 100 + '%',
+  width: (w / width) * 100 + '%',
+  height: (h / height) * 100 + '%',
+});
+
+// Keep each moving part on the same side of the rider as its building.
+// The last value staggers the loops without starting a JavaScript timer.
+type Detail = [string, number, number, number, number, number?];
+const detail = ([name, x, y, w, h, phase = 0]: Detail) => ({
+  ...place(x, y, w, h),
+  '--phase': -phase + 's',
+  '--art': name === 'bookshop' ? undefined : 'url(/art/copenhagen/' + name + '.svg)',
+});
+const far: Detail[] = [
+  ['smoke', 298, 206, 21, 24],
+  ['gleam', 252, 144, 26, 26],
+  ['gull', 324, 127, 35, 14, 1.5],
+  ['gull', 361, 150, 23, 9, 1.3],
+  ['pennant', 87.4, 741.4, 21, 15, 1],
+  ['signal', 197, 724, 34, 34],
+  ['baggage', 289, 908, 82, 34],
+  ['smoke', 351, 1517, 42, 48, 1],
+  ['smoke', 674, 1530, 42, 48, 3],
+  ['telescope', 210, 1891, 106, 82],
+  ['gull', 453, 2258, 39, 15, 4.7],
+  ['rotor', 461.4, 2334.5, 20.4, 18.7],
+  ['smoke', 492, 2271, 42, 48, 1.8],
+];
+const near: Detail[] = [
+  ['pennant', 478.18, 334.28, 28.7, 20.5],
+  ['sweep', 464, 472, 30, 30],
+  ['spool', 176, 1397, 14, 14],
+  ['cursor', 494, 1438, 8, 5],
+  ['reflection', 459, 1707, 28, 23],
+  ['bookshop', 181, 2481, 304, 192],
+];
+// Travelling boats and reflected light pass under the street painting.
+// Waterline, crossing time and initial phase in seconds.
+const channels = [
+  ['ferry', 763, 50, 24],
+  ['launch', 1994, 53, 35],
+] as const;
+// Open water and the lawn west of the Laravel gate. Leave room for sway.
+const lanterns = [
+  [192, 357],
+  [150, 506],
+  [303, 736],
+  [466, 1104],
+  [154, 1625],
+  [466, 2010],
+  [144, 2316],
+];
+const glints = [
+  [48, 304],
+  [374, 685],
+  [18, 1066],
+  [401, 1019],
+  [63, 1510],
+  [463, 1545],
+  [341, 1924],
+  [45, 2260],
+  [494, 2614],
+];
+const sparkles = [
+  [448, 110],
+  [606, 269],
+  [94, 673],
+  [540, 794],
+  [102, 1103],
+  [571, 1128],
+  [174, 1588],
+  [595, 1550],
+  [92, 1756],
+  [574, 2014],
+  [340, 2266],
+  [550, 2303],
+  [78, 2440],
+];
+
+// The text positions sit in the open water and sky at each stop. The
+// start values follow the bicycle. Center is the map Y to frame on keyboard focus.
+---
+
+<section id="city" aria-label="Copenhagen by bicycle">
+  <div class="frame">
+    <div class="city-window">
+      <div class="world">
+        <div class="north">
+          <slot name="north" />
+        </div>
+        <div class="city-view" data-width={width} style={{ aspectRatio: width + ' / ' + height }}>
+          <div class="painting" aria-hidden="true">
+            {glints.map(([x, y], i) => (
+              <i class="detail" data-part="glints" style={detail(['glints', x, y, 208, 84, i * 0.41])} />
+            ))}
+            {channels.map(([boat, y, duration, phase]) => (
+              <i
+                class:list={['detail', 'channel', { sailing: boat === 'launch' }]}
+                style={{
+                  ...place(0, y - 79, 120, 120),
+                  '--vessel': 'url(/art/copenhagen/' + boat + '.svg)',
+                  '--phase': -phase + 's',
+                  '--duration': duration + 's',
+                }}
+              />
+            ))}
+            <div data-layer="quays">
+              <noscript>
+                <img
+                  src="/art/copenhagen/quays.svg"
+                  alt=""
+                  width={width}
+                  height={height}
+                  loading="lazy"
+                />
+              </noscript>
+            </div>
+            {far.map((item) => {
+              const [name, x, y, w, h] = item;
+              if (name === 'telescope' || name === 'baggage') {
+                return (
+                  <i class="detail mounted" data-part={name} style={place(x, y, w, h)}>
+                    <img src={`/art/copenhagen/${name}.svg`} alt="" width={w} height={h} />
+                  </i>
+                );
+              }
+              return <i class="detail" data-part={name} style={detail(item)} />;
+            })}
+            {pools.map(([x, y, scale], i) => (
+              <>
+                <i
+                  class="detail"
+                  data-part="ripples"
+                  style={detail(['ripples', x - 40, y + 14, 80, 36, i * 0.73])}
+                />
+                <i
+                  class:list={['detail', 'regatta', { ferry: i === 1, sailing: i === 4 }]}
+                  style={{
+                    ...place(x - 60 * scale, y - 60 * scale, 120 * scale, 120 * scale),
+                    '--phase': -i * 1.71 + 's',
+                  }}
+                />
+              </>
+            ))}
+            {sparkles.map(([x, y], i) => (
+              <i
+                class="detail fireworks"
+                style={{ ...place(x - 46, y - 46, 92, 92), '--phase': -(i * 1.71 + 2.4) + 's' }}
+              />
+            ))}
+            {sites.map(([x, y], i) => (
+              <i
+                class="detail festival"
+                style={{ ...place(x - 24, y - 36, 48, 48), '--phase': -i * 1.33 + 's' }}
+              />
+            ))}
+            {sites.map(([x, y], i) => (
+              <i
+                class="detail breeze"
+                style={{
+                  ...place(x + (i % 2 ? 17 : -74), y - 109, 66, 66),
+                  '--phase': -(i * 1.91 + 0.9) + 's',
+                }}
+              />
+            ))}
+            {lanterns.map(([x, y], i) => (
+              <i
+                class="detail lantern"
+                style={{
+                  ...place(x - 22, y - 22, 44, 44),
+                  '--phase': -(i * 1.91 + 0.9) + 's',
+                }}
+              />
+            ))}
+            {pines.map(([x, y, scale], i) => (
+              <i
+                class="detail pine"
+                style={{
+                  ...place(x - 40 * scale, y - 105 * scale, 80 * scale, 110 * scale),
+                  '--phase': -i * 0.53 + 's',
+                }}
+              />
+            ))}
+            <img class="helmet" src="/art/quay/cyclist-head.webp" alt="" hidden fetchpriority="low" />
+            <img class="jacket" src="/art/quay/cyclist-jacket.webp" alt="" hidden fetchpriority="low" />
+            <canvas width="320" height="280"></canvas>
+            <div class="overpass" style={place(273, -724, 152, 125)}>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <div class="parcel" aria-hidden="true">
+              ✦
+            </div>
+            <div class="tracks" style={place(166, 1148, 290, 124)}>
+              <img src="/art/copenhagen/train.svg" alt="" loading="lazy" />
+            </div>
+            <div data-layer="foreground">
+              <noscript>
+                <img
+                  src="/art/copenhagen/foreground.svg"
+                  alt=""
+                  width={width}
+                  height={height}
+                  loading="lazy"
+                />
+              </noscript>
+            </div>
+            {near.map((item) => (
+              <i class="detail" data-part={item[0]} style={detail(item)} />
+            ))}
+            <i
+              class="detail"
+              data-part="departure"
+              style={detail(['departure', 0, 1080, 108, 56, 13])}
+            />
+            <img
+              class="swans"
+              src="/art/copenhagen/swans.svg"
+              alt=""
+              loading="lazy"
+              style={place(360, 2230, 144, 72)}
+            />
+            <img
+              class="ducks"
+              src="/art/copenhagen/ducks.svg"
+              alt=""
+              loading="lazy"
+              style={place(88, 2580, 114, 52)}
+            />
+          </div>
+          {[
+            [290, 252],
+            [562, 1441],
+            [116, 2144],
+          ].map(([x, y], i) => (
+            <button
+              class="egg"
+              tabindex="-1"
+              aria-label={'Collect street egg ' + (i + 1)}
+              style={{ left: (x / width) * 100 + '%', top: (y / height) * 100 + '%' }}
+            ></button>
+          ))}
+          <a
+            class="book"
+            href="#home"
+            aria-label="Return to the studio"
+            tabindex="-1"
+            style={place(244, 2547, 243, 107)}
+          ></a>
+        </div>
+      </div>
+    </div>
+    <slot />
+  </div>
+</section>
+<script>
+  import { followCity } from '../city/follow.js';
+  import { season } from '../seasons.js';
+
+  // Select before starting the requests. Swapping the src of a lazy image
+  // can still download both paintings when the ride is near the fold.
+  for (const layer of document.querySelectorAll<HTMLElement>('#city [data-layer]')) {
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    const update = () => {
+      image.src = '/art/copenhagen/' + layer.dataset.layer + (season ? '-' + season : '') + '.svg';
+    };
+    update();
+    document.addEventListener('season-change', update);
+    layer.append(image);
+  }
+
+  // Start each detail in its illustrated position as it enters the viewport.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('visible', entry.isIntersecting);
+    });
+    document
+      .querySelectorAll('#city :is(.city-window, .tracks, .swans, .ducks, .detail)')
+      .forEach((el) => observer.observe(el));
+  }
+  followCity();
+</script>
+<style>
+  .painting {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .painting::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--paper), transparent 2% 99.6%, var(--paper)),
+      linear-gradient(90deg, var(--paper), transparent 8% 92%, var(--paper));
+  }
+  @media (max-width: 1240px) {
+    .painting::after {
+      background: linear-gradient(var(--paper), transparent 2% 99.6%, var(--paper));
+    }
+  }
+  .tracks,
+  .painting [data-layer],
+  .painting :global(img) {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    position: absolute;
+    inset: -100px auto auto -80px;
+    width: 160px;
+    height: 140px;
+    transform-origin: 80px 100px;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tracks.visible img {
+      animation: copenhagen-train 16s linear infinite;
+    }
+    .swans.visible {
+      animation: copenhagen-swim 11s ease-in-out infinite alternate;
+    }
+    .ducks.visible {
+      animation: copenhagen-swim 8s ease-in-out infinite alternate-reverse;
+    }
+    :global(body.paused) :is(.visible img, img.visible),
+    :global(body:has(#desktop[open])) :is(.visible img, img.visible) {
+      animation-play-state: paused;
+    }
+  }
+  /* Y travel = X travel × (290 / 124) × tan(12°). Reset off canvas. */
+  @keyframes copenhagen-train {
+    0% {
+      transform: translate(0, 0);
+    }
+    55% {
+      transform: translate(194%, 96.44%);
+      animation-timing-function: step-end;
+    }
+    55.1% {
+      transform: translate(-159%, -79.04%);
+    }
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes copenhagen-swim {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(-34%, 8%);
+    }
+  }
+</style>

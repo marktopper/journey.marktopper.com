@@ -1,0 +1,202 @@
+import { streets } from '../streets.js';
+import { createPainter } from './draw.js';
+import { position, start, finish, directionAt, rideDistance, rideFrame } from './route.js';
+import { top, lane, northHeight } from './north.js';
+import { tilt } from './motion.js';
+import { stops } from '../story.js';
+
+export function followCity() {
+  const $ = (s) => document.querySelector(s);
+  const city = $('#city'),
+    stage = $('.city-window'),
+    world = $('.world'),
+    canvas = $('canvas');
+  const paint = createPainter(canvas, { head: $('.helmet'), jacket: $('.jacket') });
+  const chapters = [...document.querySelectorAll('.stop')];
+  const lights = [...document.querySelectorAll('#skyline i')];
+  const resume = $('#resume');
+  function remember(i) {
+    const stop = stops[i];
+    resume.hidden = !stop || !i;
+    if (!resume.hidden) {
+      resume.href = '#' + stop.slug;
+      resume.textContent = 'Resume at ' + stop.title + ' →';
+    }
+    try {
+      sessionStorage.setItem('journey-stop', stop?.slug || '');
+    } catch {}
+  }
+  try {
+    remember(stops.findIndex((s) => s.slug === sessionStorage.getItem('journey-stop')));
+  } catch {}
+  const header = () => $('.mast').offsetHeight;
+  const clamp = (n, max = 1) => Math.min(max, Math.max(0, n));
+  const point = (s) => (s < start ? lane(s) : [position(s)[0], position(s)[1] + northHeight]);
+  const distance = (s) => (s < start ? (s - top) * 4 : (start - top) * 4 + rideDistance(1, s));
+  let paced = false,
+    pixel,
+    scale,
+    travel,
+    frame,
+    at,
+    dir,
+    angle,
+    last,
+    turns = 0,
+    index = -1;
+  let marked;
+  function markChapter(i) {
+    if (i === marked) return;
+    marked = i;
+    const label =
+      i < 0
+        ? 'Studio'
+        : i === stops.length
+          ? 'End of the ride'
+          : 'stop ' + (i + 1) + ' of ' + stops.length;
+    $('#map').setAttribute('aria-label', 'Route, ' + label);
+    $('#desktop').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    $('#desktop').querySelectorAll('a')[i + 1].setAttribute('aria-current', 'step');
+    if (stops[i]) {
+      lights[i].classList.add('lit');
+      remember(i);
+    }
+  }
+  function render(now) {
+    frame = 0;
+    const rect = city.getBoundingClientRect();
+    const before = rect.top > header() + 1;
+    const after = rect.bottom <= header() + 2;
+    if (!paced) {
+      const current = chapters.findIndex((c) => c.getBoundingClientRect().bottom > header());
+      markChapter(before ? -1 : after || current < 0 ? stops.length : current);
+      return;
+    }
+    const y = clamp(header() - rect.top, travel);
+    const z = y / scale - (start - top) * 4;
+    const target = z < 0 ? start + z / 4 : rideFrame(rideDistance(1), z, 2662, 640).target;
+    const dt = Math.min(50, now - last || 16);
+    last = now;
+    if (at == null || Math.abs(target - at) > 100) {
+      // A fast flick snaps position but retains its direction of travel.
+      if (at == null) dir = undefined;
+      at = target;
+      angle = undefined;
+    }
+    const [px, py] = point(at);
+    at = Math.abs(at - target) < 0.08 ? target : target + (at - target) * Math.exp(-dt / 48);
+    dir = directionAt(dir, at);
+    const [x, h] = point(at),
+      a = point(at - 6),
+      b = point(at + 6);
+    const heading = Math.atan2((b[1] - a[1]) / tilt, b[0] - a[0]) + (dir.reverse ? Math.PI : 0);
+    const gap = heading - (angle ?? heading),
+      turn = Math.atan2(Math.sin(gap), Math.cos(gap));
+    angle = (angle ?? heading) + turn * (1 - Math.exp(-dt / 36));
+    const size = Math.max(0.78, Math.min(1.38, 0.83 / pixel));
+    turns += Math.hypot(x - px, (h - py) / tilt) / size;
+    const view = stage.clientHeight;
+    const offset = clamp(h * pixel - view * 0.53, Math.max(0, world.offsetHeight - view));
+    world.style.transform = 'translate3d(0,' + -offset + 'px,0)';
+    canvas.style.transform =
+      'translate3d(' +
+      x * pixel +
+      'px,' +
+      (h - northHeight) * pixel +
+      'px,0) scale(' +
+      pixel * size +
+      ')';
+    paint({ angle, travel: turns, night: $('.room').classList.contains('night') });
+    $('#progress').style.width = (100 * y) / travel + '%';
+    const parcel = $('.parcel');
+    const sent = clamp((at - 565) / 138);
+    const received = clamp((at - 2430) / 95);
+    parcel.style.opacity = at < 550 ? 0 : at < 740 ? Math.min(1, (740 - at) / 40) : received;
+    parcel.style.left = (at < 740 ? 54 + sent * 32 : 56 + received * 14) + '%';
+    parcel.style.top = (at < 740 ? 22 + sent * 5 : 94) + '%';
+    document.body.classList.toggle('tablet', at >= -556 && at < -279);
+    document.body.classList.toggle('departed', scrollY > 40);
+    if (document.body.dataset.season === 'easter')
+      for (const egg of city.querySelectorAll('.egg')) {
+        const bottom = egg.offsetTop + northHeight * pixel - offset;
+        egg.tabIndex = bottom > 12 && bottom < view - 12 ? 0 : -1;
+      }
+    const next = stops.findLastIndex((s) => at >= s.at - 0.01);
+    if (next !== index) {
+      city.querySelector('.active')?.classList.remove('active');
+      index = Math.max(0, next);
+      chapters[index].classList.add('active');
+      chapters[index].scrollTop = 0;
+    }
+    markChapter(before ? -1 : after ? stops.length : index);
+    if (at !== target || Math.abs(turn) > 0.01) request();
+  }
+  function request() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+  function jump(id, focus = true) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.id === 'home') {
+      marked = undefined;
+      lights.forEach((light) => light.classList.remove('lit'));
+      remember(0);
+    }
+    if (paced && el.matches('.stop')) {
+      at = undefined;
+      scrollBy(0, city.getBoundingClientRect().top - header() + distance(+el.dataset.at) * scale + 2);
+      cancelAnimationFrame(frame);
+      render(performance.now());
+    } else if (el.id === 'home') {
+      window.scrollTo(0, 0);
+      cancelAnimationFrame(frame);
+      render(performance.now());
+    } else el.scrollIntoView();
+    if (focus) (el.id === 'home' ? $('.brand') : el).focus({ preventScroll: true });
+  }
+  function layout() {
+    const rect = city.getBoundingClientRect();
+    const inside = rect.top <= header() + 2 && rect.bottom > header() + 10;
+    const old = paced,
+      prev = old ? index : chapters.findIndex((c) => c.getBoundingClientRect().bottom > header());
+    paced =
+      !!paint &&
+      !document.body.classList.contains('paused') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!old && paced) index = -1;
+    $('#progress').hidden = !paced;
+    city.toggleAttribute('data-paced', paced);
+    pixel = world.clientWidth / 724;
+    scale = Math.max(0.72, pixel);
+    travel = distance(finish) * scale;
+    city.style.setProperty('--trip', travel + 'px');
+    if (!paced) for (const egg of city.querySelectorAll('.egg')) egg.tabIndex = 0;
+    if (!old && !paced) {
+      request();
+      return;
+    }
+    if (inside && prev >= 0) {
+      if (old && paced) scrollBy(0, rect.top - header() + distance(at ?? top) * scale);
+      else jump(stops[prev].slug, false);
+    } else if (rect.bottom <= header() + 10)
+      scrollBy(0, city.getBoundingClientRect().bottom - rect.bottom);
+    request();
+  }
+  document.addEventListener('motion-change', layout);
+  window.addEventListener('resize', layout);
+  window.addEventListener('scroll', request, { passive: true });
+  $('#light').addEventListener('click', request);
+  $('#review').onclick = $('#map').onclick = () => $('#desktop').showModal();
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    link.closest('dialog')?.close();
+    history.pushState(null, '', link.hash);
+    jump(link.hash.slice(1));
+  });
+  window.addEventListener('hashchange', () => jump(location.hash.slice(1) || 'home'));
+  streets();
+  layout();
+  if (location.hash) requestAnimationFrame(() => jump(location.hash.slice(1)));
+}
