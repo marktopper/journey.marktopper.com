@@ -33,3 +33,13 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## Experimental first-person ride
+
+Choose **Ride in 3D** in the studio or during a chapter. Scroll, swipe or use the keyboard to move. **Hide story** expands the view and **Show story** or Escape restores the text. **Classic view** returns to the illustrated map at the same stop. Try `/?view=3d#airport` for the crossing or `/?view=3d#eupry` for the racks. Night, weather and radio use the existing controls.
+
+This is a guided camera. The first-person street is a new interpretation of the route, with gentler bends and a longer sightline. Look for seasonal eggs in classic or reading mode. The illustrated map remains the default. WebGL 2 is required only for 3D, and reduced motion and Read mode keep the static story.
+
+The renderer in src/city/pov is loaded on demand. The same route coordinate drives the cyclist and perspective camera. road.js converts it to metres, city.js batches the waterfront in blocks and landmarks.js places chapter signs and scenery. Add a destination label there for each new stop. The model geometry is generated locally. Three.js is distributed under the MIT license in credits/Three.txt.
+
+Run `npm run test:pov` against the local production preview using Chrome with WebGL 2. To exercise a hosted build, set JOURNEY_URL to its base URL.

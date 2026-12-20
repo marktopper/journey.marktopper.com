@@ -93,6 +93,11 @@ const sparkles = [
 <section id="city" aria-label="Copenhagen by bicycle">
   <div class="frame">
     <div class="city-window">
+      <div class="perspective">
+        <button id="wide" hidden>Hide story</button>
+        <button id="view" hidden>Ride in 3D</button>
+      </div>
+      <span id="view-status" role="status"></span>
       <div class="world">
         <div class="north">
           <slot name="north" />
