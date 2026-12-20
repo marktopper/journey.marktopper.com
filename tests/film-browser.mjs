@@ -58,7 +58,14 @@ try {
     await p.keyboard.press('End');
     await wait(duration);
     assert.equal(await p.innerText('#play'), 'Replay');
-    await p.click('#play');
+    // Read before the first playback frame, even when media is still buffering.
+    assert.equal(
+      await p.locator('#play').evaluate((button) => {
+        button.click();
+        return window.scrollY;
+      }),
+      0,
+    );
     await p.waitForFunction(
       () =>
         !document.querySelector('video').paused && document.querySelector('video').currentTime < 2,

@@ -115,7 +115,10 @@ function tick() {
 }
 function toggle() {
   if (running) return stop();
-  if (position >= duration) scrub(0);
+  if (position >= duration) {
+    scrub(0);
+    align();
+  }
   pendingSeek = null;
   running = true;
   draw(position);
