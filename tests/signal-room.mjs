@@ -122,7 +122,19 @@ try {
           })
         );
       });
-      if (width === 320 && height === 320) await compact.tap('#reset');
+      if (width === 320 && height === 320) {
+        const initial = await compact.innerText('#answer');
+        await compact.tap('#keys button:first-child');
+        await compact.waitForFunction(
+          (before) => document.querySelector('#answer').textContent !== before,
+          initial,
+        );
+        await compact.tap('#reset');
+        await compact.waitForFunction(
+          (before) => document.querySelector('#answer').textContent === before,
+          initial,
+        );
+      }
       assert.ok(visible, 'Controls at ' + width + '×' + height + ' chapter ' + i);
     }
   }
