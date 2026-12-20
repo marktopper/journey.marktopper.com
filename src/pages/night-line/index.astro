@@ -1,0 +1,178 @@
+---
+import "@fontsource-variable/dm-sans/index.css";
+
+import { chapters, number, title, intro } from "../../night-line/story.js";
+import "../../night-line/style.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{title} — Mark Topper Diderichsen</title>
+    <meta name="description" content={intro} />
+    <link rel="canonical" href={new URL("/night-line/", Astro.site)} />
+    <link rel="icon" href="/studio-scene/coffee.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#school">
+        <b aria-hidden="true">≋</b> Mark Topper
+      </a>
+      <nav>
+        <button id="auto" hidden>
+          <span aria-hidden="true">▶</span> Autoplay
+        </button>
+        <button id="menu" hidden>
+          Stations
+        </button>
+        <a id="read" href="?read" hidden>
+          Résumé ↗
+        </a>
+      </nav>
+    </header>
+    <main id="stage" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="veil"></div>
+      <div class="ticket">
+        <small>C P H　 /　 N 0 1</small>
+        <span id="ticket"></span>
+        <div class="barcode"></div>
+      </div>
+      <button id="whistle" aria-label="Sound" aria-pressed="false">
+        Sound off
+      </button>
+      <section id="copy">
+        <small id="kicker"></small>
+        <h1 id="heading"></h1>
+        <p id="line"></p>
+        <div class="actions">
+          <button id="go">Depart →</button>
+          <button id="notes">Field notes ＋</button>
+        </div>
+      </section>
+      <div id="transport">
+        <button id="prev" aria-label="Previous chapter">
+          ←
+        </button>
+        <div id="track" role="group" aria-label="Chapter shortcuts">
+          {chapters.map((c, i) => (
+            <a
+              href={"#" + c.id}
+              aria-label={number(i) + " " + c.heading}
+              title={c.label}
+            >
+              <span>{number(i)}</span>
+            </a>
+          ))}
+        </div>
+        <span id="counter"></span>
+        <button id="next" aria-label="Next chapter">
+          →
+        </button>
+      </div>
+      <span id="announce" role="status" class="sr"></span>
+    </main>
+    <main id="book">
+      <small>Mark Topper Diderichsen · Developer</small>
+      <h1>{title}</h1>
+      <p id="notice">
+        A developer’s journey in ten chapters. The examples, places and sample
+        data are illustrative.
+      </p>
+      <p>
+        <a id="play" hidden href="/night-line/">
+          Play {title} ↗
+        </a>{" "}
+        <a href="/">Bicycle ride ↗</a>{" "}
+        <a href="https://marktopper.com">Profile ↗</a>
+      </p>
+      <ol>
+        {chapters.map((c, i) => (
+          <li>
+            <a href={"#" + c.id}>
+              {number(i)}　{c.heading}
+            </a>
+          </li>
+        ))}
+      </ol>
+      {chapters.map((c, i) => (
+        <article id={c.id} tabindex="-1">
+          <small>
+            {number(i)} / {c.label}
+          </small>
+          <h2>{c.heading}</h2>
+          <div class="records">
+            {c.records.map((s) => (
+              <section>
+                <h3>
+                  {s.date} · {s.title}
+                </h3>
+                <p>
+                  {s.line.replace(
+                    " Watch for that little parcel again near the end.",
+                    "",
+                  )}
+                </p>
+                <p>
+                  {s.story
+                    .replace(
+                      "The parcel is a picture of how a package travels. ",
+                      "",
+                    )
+                    .replace(" Try the shop window for an illustration.", "")
+                    .replace(
+                      "Look closely at the railway. One lamp passes in front of my bike and the others stay behind it. I wrote a test for that.",
+                      "I wrote a test to check that one railway lamp passes in front of the bicycle and the others stay behind it.",
+                    )
+                    .replace(" The little game here leaves the clock off.", "")
+                    .replace(
+                      " The little comparison here uses made-up numbers so you can see why a single percentage can hide a gap.",
+                      "",
+                    )}
+                </p>
+                {s.url && <a href={s.url}>View work ↗</a>}
+              </section>
+            ))}
+          </div>
+        </article>
+      ))}
+      <a href="#school">Start again ↑</a>
+    </main>
+    <dialog id="list" aria-labelledby="list-title">
+      <form method="dialog">
+        <button>Close ×</button>
+      </form>
+      <h2 id="list-title">Stations</h2>
+      <ol>
+        {chapters.map((c, i) => (
+          <li>
+            <a href={"#" + c.id}>
+              <small>{number(i)}</small>　{c.heading}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p>
+        <a href="/">The bicycle ride ↗</a>
+      </p>
+    </dialog>
+    <dialog id="details" aria-labelledby="details-title">
+      <form method="dialog">
+        <button>Close ×</button>
+      </form>
+      <h2 id="details-title"></h2>
+      <div class="records"></div>
+      <p class="fine">
+        This scene is an illustration. All example data is fictional.
+      </p>
+    </dialog>
+    <script>
+      import "../../night-line/run.js";
+    </script>
+  </body>
+</html>
