@@ -33,3 +33,15 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## Night Line · independent preview
+
+Open `/night-line/` or jump to `/night-line/#airport`. The bicycle ride remains at `/`.
+
+Follow a Copenhagen train through the projects. The ten stations run from a school clock to the laboratory at dawn. The flight board changes from A4 to B8. Sound is optional and plays a synthesized station chime. The train and city are modeled with Three.js. No maps or transit services are involved.
+
+Scroll, swipe or use the arrow controls to progress. Autoplay is opt-in. Pause it with the same button or take over by scrolling. The chapter menu skips directly to a destination. Field notes include the public work links. The examples are fictional. All 21 original stories remain available at `/night-line/?read`, including with scripts disabled or reduced motion enabled.
+
+Run `npm run build`, `npm test` and `npm run preview`. From another terminal, run `npm run test:preview` using Chrome. Set JOURNEY_URL to override the local base URL. Edit `src/night-line/story.js` to change the grouping or short copy. The full stories come from src/story.js.
+
+Three.js is distributed under the MIT license. See credits/Three.txt.
