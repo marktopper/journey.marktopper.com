@@ -1,0 +1,121 @@
+---
+import '@fontsource-variable/dm-sans/index.css';
+import '@fontsource-variable/bodoni-moda/standard.css';
+import {chapters,number,still} from '../../desk/chapters.js';
+import {stops} from '../../story.js';
+import '../../desk/style.css';
+const stories = c => c.stories.map(id=>stops.find(s=>s.slug===id));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>The Impossible Desk — Mark Topper Diderichsen</title>
+  <meta name="description" content="Open the desk of a Copenhagen developer. Follow a flight update, a grocery order and a laboratory reading through Mark Topper’s work."/>
+  <meta property="og:image" content={new URL('/desk/airport.webp',Astro.site)}/>
+  <link rel="icon" href="/studio-scene/coffee.svg"/>
+  <link rel="canonical" href={new URL('/desk/',Astro.site)}/>
+  <script is:inline>
+    // Hold the first frame while the optional renderer loads. The book is the default.
+    if(!new URLSearchParams(location.search).has('read') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.documentElement.className='starting';
+      window.deskCover=setTimeout(()=>document.documentElement.classList.remove('starting'),4500);
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#desk">Mark Topper <span aria-hidden="true">✦</span></a>
+    <nav>
+      <button id="audio" aria-label="Sound" title="Sound" aria-pressed="false" hidden><i></i><i></i><i></i><i></i><i></i></button>
+      <button id="index" hidden>Chapters <span aria-hidden="true" class="menu"></span></button>
+      <a id="read" href="?read" hidden>Résumé <span aria-hidden="true">↗</span></a>
+      <a id="play" href="/desk/" hidden>Play story <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <div id="cover" aria-hidden="true"><img src="/desk/desk.webp" alt="" fetchpriority="high"/><span>✦</span></div>
+  <main>
+    <div id="player" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <div id="spots"></div>
+      <section id="caption" aria-labelledby="headline">
+        <small id="label"></small>
+        <h1 id="headline" tabindex="-1"></h1>
+        <p id="line"></p>
+        <div class="buttons">
+          <button id="action"><span class="circle" aria-hidden="true">↓</span><span id="verb"></span></button>
+          <button id="rewind" aria-label="Rewind scene" title="Rewind scene" hidden>↶</button>
+        </div>
+        <div class="optional">
+          <button id="more">Field notes <span aria-hidden="true">＋</span></button>
+          <button id="try" hidden></button>
+        </div>
+      </section>
+      <div id="controls">
+        <button id="prev" aria-label="Previous chapter">←</button>
+        <div id="track" role="group" aria-label="Jump to chapter">
+          <div id="progress"></div>
+          {chapters.map((c,i)=><a href={'#'+c.id} title={c.label} aria-label={number(i)+' '+c.label}></a>)}
+        </div>
+        <span id="count"></span>
+        <button id="next" aria-label="Next chapter">→</button>
+      </div>
+      <div class="sr" role="status" id="announce"></div>
+    </div>
+    <div id="book">
+      <div class="intro">
+        <small>Copenhagen / Software developer</small>
+        <h1>Mark Topper Diderichsen</h1>
+        <p>I build developer tools and backend systems. My work has taken me from PHP packages to commerce infrastructure and temperature monitoring at Eupry.</p>
+        <a href="https://marktopper.com">Mark’s site ↗</a>　<a href="/">The bicycle ride ↗</a>
+        <p id="notice" role="status"></p>
+      </div>
+      {chapters.map((c,i)=>
+        <article id={c.id}>
+          <div>
+            <small>{number(i)}　/　{c.label}</small>
+            <h2>{c.title}</h2>
+            <img width="1672" height="941" loading="lazy" src={still(c)} alt={c.alt}/>
+          </div>
+          <div class="records">
+            {stories(c).map(s=>
+              <section>
+                <h3>{s.date}</h3>
+                <p>{s.line}</p>
+                <details>
+                  <summary>Read more</summary>
+                  <p>{s.story}</p>
+                </details>
+                {s.url&&<a href={s.url}>View work ↗</a>}
+              </section>)}
+          </div>
+        </article>)}
+      <footer><a href="#desk">Back to the beginning ↑</a><p>The desk is an illustration. Characters, records, transactions and sample readings are fictional.</p></footer>
+    </div>
+  </main>
+  <dialog id="chapters" aria-labelledby="list-title">
+    <form method="dialog"><button>Close ×</button></form>
+    <h2 id="list-title">Chapters</h2>
+    <ol>{chapters.map((c,i)=><li><a href={'#'+c.id}><small>{number(i)}</small><img loading="lazy" src={still(c)} alt=""/><span>{c.label}</span></a></li>)}</ol>
+    <a href="/">The original bicycle ride ↗</a>
+  </dialog>
+  <dialog id="game" aria-labelledby="game-title">
+    <form method="dialog"><button>Close ×</button></form>
+    <small>On the desk / Demo</small>
+    <h2 id="game-title"></h2>
+    <p id="task"></p>
+    <div id="game-board"></div>
+    <p id="feedback" role="status"></p>
+  </dialog>
+  <dialog id="notes" aria-labelledby="notes-title">
+    <form method="dialog"><button>Close ×</button></form>
+    <small>Field notes</small>
+    <h2 id="notes-title"></h2>
+    <div class="records"></div>
+    <p class="fine">The scenes, people and example data are illustrations. No action here affects a live system.</p>
+  </dialog>
+  <script>import '../../desk/director.js';</script>
+</body>
+</html>
