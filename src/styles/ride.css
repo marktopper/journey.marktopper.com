@@ -768,3 +768,323 @@ body:not(.ready) *::after {
   animation: none !important;
   transition: none !important;
 }
+
+#ride3d,
+.perspective button,
+#view-status:not(:empty) {
+  background: #100b20eb;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 9px 16px;
+}
+#ride3d {
+  margin-right: 16px;
+  min-height: 54px;
+  vertical-align: middle;
+}
+.intro a[href='#arrival'] {
+  display: block;
+  width: fit-content;
+  margin-top: 17px;
+  font-size: 15px;
+}
+.perspective,
+#view-status {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 5;
+}
+#view-status {
+  top: 68px;
+}
+.perspective button:hover,
+#ride3d:hover {
+  background: var(--gold);
+  color: var(--paper);
+}
+.pov {
+  display: none;
+}
+.first-person .world {
+  visibility: hidden;
+}
+.first-person .world * {
+  animation-play-state: paused !important;
+}
+.first-person .pov {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  #ride3d {
+    min-height: 44px;
+    margin-right: 0;
+  }
+  .intro .cta {
+    margin-right: 8px;
+  }
+  .perspective {
+    right: 10px;
+    top: 10px;
+  }
+}
+.perspective {
+  display: flex;
+  gap: 8px;
+}
+.ride-caption,
+.open-story,
+.see-work {
+  display: none;
+}
+/* Let the lens extend underneath the navigation without changing the map's
+   scroll scale. Keep the existing frame anchored for the desk handoff. */
+#city[data-paced]:has(.first-person) {
+  height: calc(var(--trip) + 100dvh - var(--head));
+}
+[data-paced] .frame:has(.first-person) {
+  height: calc(100dvh - var(--head));
+}
+[data-paced] .city-window.first-person {
+  grid-area: 1/1/-1/-1;
+  top: calc(-1 * var(--head));
+  height: 100dvh;
+}
+[data-paced] .first-person .world {
+  width: 61%;
+}
+.on-road:has(.first-person) .mast {
+  background: linear-gradient(#100b20dc, transparent);
+  text-shadow: 0 1px 5px #100b20;
+}
+.on-road:has(.first-person) .mast button {
+  text-shadow: inherit;
+}
+.first-person .perspective {
+  top: calc(var(--head) + 8px);
+  right: 3vw;
+}
+.first-person .perspective button {
+  background: #100b20c9;
+  border: 1px solid #fff3;
+  color: var(--ink);
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.first-person .perspective button:hover {
+  background: #100b20;
+  color: var(--gold);
+}
+#screen svg {
+  display: block;
+}
+.first-person #view-status {
+  top: calc(var(--head) + 58px);
+}
+.first-person + .notes {
+  z-index: 4;
+  grid-area: 1/1/-1/-1;
+  padding: 0;
+  background: linear-gradient(0deg, #0d091de8, transparent 34%);
+  align-items: end;
+  pointer-events: none;
+}
+.first-person + .notes .active {
+  pointer-events: auto;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+}
+.first-person:not(.story-open) + .notes .active {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 12px 3.5vw max(3.6vh, env(safe-area-inset-bottom));
+  text-shadow: 0 2px 6px #100b20;
+  pointer-events: none;
+}
+#city .first-person:not(.story-open) + .notes .active > :not(.ride-caption, .steps),
+.first-person:not(.story-open) + .notes .share {
+  display: none;
+}
+.first-person:not(.story-open) + .notes .ride-caption {
+  display: block;
+  max-width: min(32vw, 420px);
+}
+.cue-result {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.ride-caption h2 {
+  font-size: clamp(24px, 2.4vw, 36px);
+  margin: 6px 0 9px;
+  letter-spacing: -0.04em;
+}
+.ride-caption p {
+  font-size: 16px;
+  line-height: 1.35;
+  color: white;
+  margin: 0;
+}
+.ride-caption small {
+  font-size: 12px;
+}
+.first-person:not(.story-open) + .notes .steps {
+  display: flex;
+  gap: 4px;
+  border: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.first-person:not(.story-open) + .notes .steps :is(a, button) {
+  background: #100b20d9;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #fff3;
+}
+.first-person:not(.story-open) + .notes .steps :is(.see-work, .open-story:only-of-type) {
+  display: block;
+  color: var(--paper);
+  background: var(--gold);
+  margin-right: 6px;
+}
+.first-person:not(.story-open) + .notes .steps .open-story {
+  display: block;
+}
+.first-person.story-open + .notes {
+  align-items: center;
+  padding: 0 3vw;
+  background: linear-gradient(90deg, #0d091df7, #100b20ec 46%, transparent 68%);
+}
+.first-person.story-open + .notes .active {
+  max-width: min(450px, 44vw);
+  max-height: calc(100% - 126px);
+  padding: 8px;
+}
+.story-open + .notes .active h2 {
+  font-size: clamp(28px, 4vw, 56px);
+}
+@media (max-width: 850px) and (min-height: 501px), (max-width: 500px) and (orientation: portrait) {
+  [data-paced] .first-person .world {
+    width: 100%;
+  }
+}
+@media (max-width: 1020px) and (min-height: 501px), (max-width: 550px) {
+  .first-person + .notes {
+    background: linear-gradient(0deg, #0e091dfc 3%, #100b20ce 17%, transparent 35%);
+  }
+  .first-person:not(.story-open) + .notes .active {
+    display: block;
+    padding: 0 5vw max(16px, env(safe-area-inset-bottom));
+  }
+  .first-person:not(.story-open) + .notes .ride-caption {
+    max-width: 100%;
+  }
+  .ride-caption h2 {
+    font-size: 24px;
+    margin: 5px 0;
+  }
+  .ride-caption p {
+    font-size: 14px;
+    max-width: 53ch;
+  }
+  .first-person:not(.story-open) + .notes .steps {
+    margin-top: 12px;
+    justify-content: start;
+  }
+  .first-person:not(.story-open) + .notes .steps :is(a, button) {
+    padding: 10px 12px;
+  }
+  .first-person:not(.story-open) + .notes .steps:has(.see-work) :is(a, button) {
+    padding-inline: 8px;
+    margin-right: 0;
+  }
+  .first-person:not(.story-open) + .notes .steps:has(.see-work) {
+    font-size: clamp(12px, 3.55vw, 14px);
+  }
+  .first-person.story-open + .notes {
+    align-items: end;
+    background: linear-gradient(0deg, #100b20 52%, transparent 85%);
+  }
+  .first-person.story-open + .notes .active {
+    max-width: none;
+    padding-bottom: 18px;
+  }
+}
+@media (min-width: 551px) and (max-height: 500px) {
+  .first-person:not(.story-open) + .notes .ride-caption {
+    max-width: 40vw;
+    min-width: 0;
+  }
+  .first-person.story-open + .notes .active {
+    max-height: 95%;
+  }
+}
+@media (max-height: 500px) {
+  .ride-caption p {
+    display: none;
+  }
+  .ride-caption h2 {
+    font-size: 21px;
+  }
+  .first-person:not(.story-open) + .notes .steps :is(a, button) {
+    padding: 6px 8px;
+  }
+}
+#city[data-paced] .city-window.first-person.indoors::after,
+#city[data-paced] .city-window.first-person.indoors::before {
+  display: none;
+}
+@media (min-width: 1021px) and (min-height: 501px) {
+  .first-person:not(.story-open) + .notes .ride-caption {
+    max-width: min(26vw, 390px);
+  }
+}
+
+@media (max-width: 680px) and (max-height: 500px) {
+  .first-person:not(.story-open) + .notes .steps {
+    font-size: 12px;
+  }
+  .first-person:not(.story-open) + .notes .steps :is(a, button) {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .first-person:not(.story-open) + .notes .ride-caption small {
+    display: none;
+  }
+  .first-person .perspective button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 550px) and (max-height: 500px) {
+  .first-person:not(.story-open) + .notes .steps {
+    margin-top: 4px;
+  }
+  .first-person:not(.story-open) + .notes .active {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .first-person.story-open + .notes .active {
+    max-height: calc(100% - 60px);
+  }
+  .first-person.story-open + .notes {
+    background: linear-gradient(0deg, #100b20 67%, #100b20da 84%, transparent);
+  }
+}
+@media (max-height: 680px) and (min-height: 501px) and (max-width: 1020px) {
+  .first-person + .notes {
+    background: linear-gradient(0deg, #0e091dfc 8%, #100b20ce 22%, transparent 41%);
+  }
+}

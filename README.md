@@ -33,3 +33,19 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## Experimental first-person ride
+
+Choose **Ride in 3D** in the studio or during a chapter. The street fills the viewport. The corner icon also toggles browser fullscreen on supported devices. Scroll, swipe or use the keyboard to move. Choose **Story** to open the full chapter, links and detours. Escape or **Close story** returns to the street. **Classic view** switches back to the illustrated map at the same stop. Night, weather and radio use the existing controls.
+
+Try these chapters. The gold action moves a little way down the street. **Rewind** goes back to the chapter entrance. Scrolling in either direction works too.
+
+- **REMA 1000** (`/?view=3d#vigo`) follows a Vigo order from the checkout to the shopper.
+- **Copenhagen Airport** (`/?view=3d#airport`) takes the cycle lane through departures. Watch the Oslo gate change and follow the second board inside.
+- **GetPatched** (`/?view=3d#patches`) follows an illustrative Debian backport at a café. See the story for the 2027 plans.
+
+The buildings, characters, transactions, displays and readings are fictional illustrations. The ride has no connection to live operations. The camera follows a guided route with gentler bends and a longer sightline. Look for seasonal eggs in classic or reading mode. The illustrated map remains the default. WebGL 2 is required only for 3D. Reduced motion and Read mode keep the static story.
+
+The renderer in src/city/pov loads on demand. The same route coordinate drives the cyclist and perspective camera. road.js converts it to metres. city.js batches the waterfront in blocks. landmarks.js handles the railway, plane and street details. To extend the route, add the short contribution and optional action to src/city/projects.js. Register the scene in work.js and return a function of distance from the chapter entrance to animate its parts in both directions. The model geometry is generated locally. Three.js is distributed under the MIT license in credits/Three.txt.
+
+Run `npm run test:pov` against the local production preview using Chrome with WebGL 2. To exercise a hosted build, set JOURNEY_URL to its base URL.
