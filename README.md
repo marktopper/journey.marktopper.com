@@ -33,3 +33,13 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## Signal Room · independent preview
+
+Open `/signal-room/` or jump to `/signal-room/#airport`. The bicycle ride remains at `/`.
+
+Play ten short puzzles inspired by projects. Press 1, 2 or 3 or tap the three console keys. Reset starts the current puzzle again. Progress stays in memory during the session. Autoplay demonstrates solutions separately from the player's score. The original pixel scenes use the 2D canvas. The controls and feedback use HTML.
+
+Scroll, swipe or use the arrow controls to progress. Autoplay is opt-in. Pause it with the same button or take over by scrolling. The chapter menu skips directly to a destination. Field notes include the public work links. The examples are fictional. All 21 original stories remain available at `/signal-room/?read`, including with scripts disabled or reduced motion enabled.
+
+Run `npm run build`, `npm test` and `npm run preview`. From another terminal, run `npm run test:preview` using Chrome. Set JOURNEY_URL to override the local base URL. Edit `src/signal-room/story.js` to change the grouping or short copy. The full stories come from src/story.js.
