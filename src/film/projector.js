@@ -53,8 +53,8 @@ function draw(time) {
   const distance = Math.min(scene ? position - scenes[scene].at : 1, next ? next.at - position : 1);
   cues[scene].style.opacity = String(Math.min(1, 0.12 + distance * 2.7));
   clearTimeout(reveal);
-  if (!running && distance < 0.35) {
-    // When a finger rests on the cut, leave a readable caption.
+  if (distance < 0.35) {
+    // Leave captions readable if a finger rests on the cut or playback stalls.
     reveal = setTimeout(() => {
       cues[scene].style.opacity = '1';
     }, 110);
@@ -107,8 +107,10 @@ function stop() {
 }
 function tick() {
   if (!running) return;
-  draw(video.currentTime);
-  align();
+  if (video.currentTime !== position) {
+    draw(video.currentTime);
+    align();
+  }
   raf = requestAnimationFrame(tick);
 }
 function toggle() {
@@ -116,6 +118,7 @@ function toggle() {
   if (position >= duration) scrub(0);
   pendingSeek = null;
   running = true;
+  draw(position);
   video.currentTime = position;
   video.play().catch(() => {
     if (running) {
