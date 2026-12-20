@@ -33,3 +33,13 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## Small Hours film preview
+
+Open `/film/` on the preview server. Scroll in either direction, use the timeline or press Autoplay. Space toggles playback when the page itself has focus. Scenes gives each chapter a shareable address such as `/film/#airport`. The titles button lets you see the photography on its own. Read story opens all 21 source stories. Reduced motion and script-free visits start in that edition.
+
+The silent 26.5-second film combines three image-to-video shots created with Google Gemini from this project's desk, airport and lab artwork in [The Impossible Desk](https://github.com/marktopper/journey.marktopper.com/pull/2). The settings and figures are fictional visualizations. The first shot supplies two chapters. A one-second dissolve connects the keyboard to the terminal. The camera passes behind a column 7.5 seconds into the airport shot, where a 0.75-second lateral reveal introduces the lab.
+
+The final 1280 × 720, 24 fps H.264 file and chapter thumbnails live in `public/film`. The build needs no generation service. To extend the film, edit the master offline, export a silent MP4 with short keyframe intervals (10 frames here), no B frames and fast start, and export each thumbnail as a JPEG named for its scene. Update the duration, scene times and story assignments in `src/film/edit.js`. The typeface is Bodoni Moda under the SIL Open Font License, included in `credits/Bodoni-Moda.txt`.
+
+After building, run `npm test`. With the preview running and Chrome installed, run `node tests/film-browser.mjs`. Set `FILM_URL` to the full local film URL if using a different port.
