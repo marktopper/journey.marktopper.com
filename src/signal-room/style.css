@@ -834,3 +834,26 @@ canvas,
     min-height: 28px;
   }
 }
+@media (orientation: portrait) and (max-height: 360px) {
+  header {
+    padding-block: 0;
+  }
+  #cabinet {
+    top: 45px;
+    padding-block: 4px;
+  }
+  #copy {
+    bottom: 34px;
+  }
+  #line {
+    font-size: 11px;
+  }
+  #transport {
+    bottom: 0;
+  }
+  #transport button,
+  #track a {
+    min-height: 32px;
+    height: 32px;
+  }
+}

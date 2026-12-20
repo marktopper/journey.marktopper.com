@@ -95,10 +95,11 @@ try {
     await p.close();
     console.log(w, 'navigation, autoplay, activities and reduced motion passed');
   }
-  const compact = await open(1360, 820);
+  const compact = await open(320, 320);
   await compact.goto(url);
   await chapter(compact, 0);
   for (const [width, height] of [
+    [320, 320],
     [320, 400],
     [375, 375],
     [320, 480],
@@ -121,6 +122,7 @@ try {
           })
         );
       });
+      if (width === 320 && height === 320) await compact.tap('#reset');
       assert.ok(visible, 'Controls at ' + width + '×' + height + ' chapter ' + i);
     }
   }
