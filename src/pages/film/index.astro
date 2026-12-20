@@ -1,0 +1,204 @@
+---
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/bodoni-moda/index.css";
+import "@fontsource-variable/bodoni-moda/wght-italic.css";
+import { scenes, clock, duration, more, records } from "../../film/edit.js";
+import "../../film/style.css";
+const description =
+  "A scrollable short film about Mark Topper Diderichsen’s work, from a PHP helper to temperature monitoring at Eupry.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Small Hours — Mark Topper Diderichsen</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/studio-scene/coffee.svg" />
+  </head>
+  <body>
+    <main id="movie" hidden>
+      <video
+        muted
+        playsinline
+        preload="auto"
+        poster="/film/desk.jpg"
+        aria-hidden="true"
+      ></video>
+      <div class="light"></div>
+      <header>
+        <a class="brand" href="#desk">
+          <span aria-hidden="true">
+            M<i>T</i>
+          </span>
+          Mark Topper
+        </a>
+        <nav>
+          <button id="chapters">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12" />
+            </svg>
+            Scenes
+          </button>
+          <a id="read" href="?read">
+            Read story
+          </a>
+        </nav>
+      </header>
+      <section class="captions" aria-label="Current scene">
+        {scenes.map(({ label, heading, accent, line }, index) => (
+          <div class="cue" hidden={index !== 0}>
+            <small>{label}</small>
+            <h1>
+              {heading} <i>{accent}</i>
+            </h1>
+            <p>{line}</p>
+          </div>
+        ))}
+      </section>
+      <footer>
+        <div class="rail">
+          <div class="track">
+            {scenes.slice(1).map((scene) => (
+              <b style={{ left: (scene.at / duration) * 100 + "%" }}></b>
+            ))}
+          </div>
+          <input
+            type="range"
+            min="0"
+            max={duration}
+            value="0"
+            step="0.05"
+            aria-label="Film position"
+          />
+        </div>
+        <div class="row">
+          <button id="play">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 2L18 10L4 18Z" />
+            </svg>
+            <span>Autoplay</span>
+          </button>
+          <output aria-hidden="true">00:00</output>
+          <span class="end"> / {clock(duration)}</span>
+          <span id="hint" aria-hidden="true">
+            Scroll to play ↓
+          </span>
+          <a id="credits" href="?read" hidden>
+            All 21 stories ↗
+          </a>
+          <button
+            id="text"
+            aria-pressed="true"
+            aria-label="Show titles"
+            title="Toggle titles"
+          >
+            <svg viewBox="0 0 24 20" aria-hidden="true">
+              <rect x="1" y="2" width="22" height="16" rx="3" />
+              <path d="M5 10h6m2 0h6M5 14h14" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+      <dialog aria-labelledby="list-title">
+        <div class="row">
+          <h2 id="list-title">Scenes</h2>
+          <form method="dialog">
+            <button aria-label="Close">✕</button>
+          </form>
+        </div>
+        {scenes.map((scene) => (
+          <a href={"#" + scene.id}>
+            <img
+              src={"/film/" + scene.id + ".jpg"}
+              width="112"
+              height="63"
+              alt=""
+              loading="lazy"
+            />
+            <span>
+              {scene.heading} <i>{scene.accent}</i>
+            </span>
+            <time>{clock(scene.at)}</time>
+          </a>
+        ))}
+      </dialog>
+    </main>
+    <main id="reading">
+      <header>
+        <a class="brand" href="https://marktopper.com">
+          <span aria-hidden="true">
+            M<i>T</i>
+          </span>
+          Mark Topper
+        </a>
+        <a href="?play" id="watch" hidden>
+          Watch film ▶
+        </a>
+      </header>
+      <article>
+        <p id="notice" role="status" hidden></p>
+        <small>Mark Topper Diderichsen • Copenhagen</small>
+        <h1>
+          Small <i>Hours</i>
+        </h1>
+        <p>{description}</p>
+        {[
+          ...scenes,
+          ...(more.length
+            ? [
+                {
+                  id: "further",
+                  label: "Selected work",
+                  heading: "Further",
+                  accent: "stories",
+                  line: "",
+                  alt: "",
+                  stories: more,
+                },
+              ]
+            : []),
+        ].map((scene) => (
+          <section id={scene.id}>
+            {scene.alt && (
+              <img
+                loading="lazy"
+                src={"/film/" + scene.id + ".jpg"}
+                alt={scene.alt}
+                width="1280"
+                height="720"
+              />
+            )}
+            <small>{scene.label}</small>
+            <h2>
+              {scene.heading} <i>{scene.accent}</i>
+            </h2>
+
+            {scene.stories.map((id) => (
+              <Fragment>
+                <h3>{records[id].title}</h3>
+                <p>
+                  {records[id].line} {records[id].story}
+                </p>
+                {records[id].url && (
+                  <a href={records[id].url}>
+                    {new URL(records[id].url).hostname} ↗
+                  </a>
+                )}
+              </Fragment>
+            ))}
+          </section>
+        ))}
+        <a href="/">Ride through Copenhagen →</a>
+      </article>
+    </main>
+    <script>
+      import "../../film/projector.js";
+    </script>
+  </body>
+</html>
