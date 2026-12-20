@@ -33,3 +33,15 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## One Byte · independent preview
+
+Open `/one-byte/` or jump to `/one-byte/#airport`. The bicycle ride remains at `/`.
+
+Pilot the signal through a circuit. Press A and D or tap the two triangular controls to change lanes. Cross gold fragments to collect up to 30. Scroll forward and back to fly the route or select Autoplay for automatic steering. Steering during autoplay returns control to you. The tunnel, ship, markers and rails are modeled with Three.js.
+
+Scroll, swipe or use the arrow controls to progress. Autoplay is opt-in. Pause it with the same button or take over by scrolling. The chapter menu skips directly to a destination. Field notes include the public work links. The examples are fictional. All 21 original stories remain available at `/one-byte/?read`, including with scripts disabled or reduced motion enabled.
+
+Run `npm run build`, `npm test` and `npm run preview`. From another terminal, run `npm run test:preview` using Chrome. Set JOURNEY_URL to override the local base URL. Edit `src/one-byte/story.js` to change the grouping or short copy. The full stories come from src/story.js.
+
+Three.js is distributed under the MIT license. See credits/Three.txt.
