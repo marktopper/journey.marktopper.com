@@ -61,7 +61,7 @@ export function puzzle(root, image) {
   };
 }
 export function warehouse(root) {
-  const conveyor = place(root, 999, 456, 4);
+  const conveyor = group(root.getObjectByName('rollers'));
   conveyor.name = 'interactive';
   const crates = [];
   for (let i = 0; i < 3; i++) {
@@ -81,15 +81,15 @@ export function warehouse(root) {
   }
   return (t) => {
     for (const [i, { parcel, shade }] of crates.entries()) {
-      const f = Math.max(0.035, (t + 0.45 - i * 0.49) / 1.45);
-      const d = Math.pow(f, 2);
-      const s = 0.055 + d * 1.11;
-      const x = d * 236,
-        y = -d * 226;
-      parcel.position.set(x, y + 70 * s, 121 * s);
+      // All three boxes share the belt speed and keep their spacing.
+      const distance = 15 + 258 * t - i * 139;
+      const s = 0.75;
+      // In belt coordinates Y is the surface normal. The packing tape
+      // is the thickest part of the box and rests on the roller crowns.
+      parcel.position.set(0, 12 + (135 * s) / 2, distance);
       parcel.scale.setScalar(s);
-      parcel.rotation.set(0.16 + 0.11 * d, -0.54 + 0.14 * d, 0.002, 'YXZ');
-      shade.position.set(x, y, 3);
+      shade.position.set(0, 12.25, distance);
+      shade.rotation.x = -rad / 2;
       shade.scale.setScalar(s);
     }
   };
@@ -295,14 +295,7 @@ export function lab(root) {
     }
   };
 }
-export function morning(root) {
-  const flares = [
-    [719, 531],
-    [1070, 590],
-    [1248, 544],
-    [1391, 501],
-    [1510, 580],
-  ].map(([x, y]) => glow(root, x - 836, 470.5 - y, 3, 112, 64, 0xffb754, 0.27));
-  return (t) =>
-    flares.forEach((light, i) => (light.material.opacity = 0.2 + 0.1 * Math.cos(i * 4 + t)));
+export function morning() {
+  // Souvenirs are projected from the scale models in worlds.js.
+  return () => {};
 }

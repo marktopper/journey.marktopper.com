@@ -28,6 +28,7 @@ const stories = c => c.stories.map(id=>stops.find(s=>s.slug===id));
   <header>
     <a class="brand" href="#desk">Mark Topper <span aria-hidden="true">✦</span></a>
     <nav>
+      <button id="auto" hidden aria-pressed="false" aria-label="Autoplay"><span aria-hidden="true">▶</span><span>Autoplay</span></button>
       <button id="audio" aria-label="Sound" title="Sound" aria-pressed="false" hidden><i></i><i></i><i></i><i></i><i></i></button>
       <button id="index" hidden>Chapters <span aria-hidden="true" class="menu"></span></button>
       <a id="read" href="?read" hidden>Résumé <span aria-hidden="true">↗</span></a>

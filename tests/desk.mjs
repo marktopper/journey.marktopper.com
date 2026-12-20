@@ -39,6 +39,25 @@ try {
     await chapter(p, 2);
     await p.waitForTimeout(300);
     assert.equal(await p.getAttribute('#audio', 'aria-pressed'), 'false');
+    assert.equal(await p.getAttribute('#auto', 'aria-pressed'), 'false');
+    const toggle = () => (width === 390 ? p.tap('#auto') : p.press('#auto', 'Space'));
+    const y = () => p.evaluate(() => scrollY);
+    const startY = await y();
+    await toggle();
+    await p.waitForFunction((n) => scrollY > n + 45, startY);
+    assert.equal(await p.getAttribute('#auto', 'aria-label'), 'Pause autoplay');
+    assert.equal(await p.getAttribute('#audio', 'aria-pressed'), 'false');
+    await toggle();
+    const paused = await y();
+    await p.waitForTimeout(380);
+    assert.equal(await y(), paused);
+    await toggle();
+    await p.waitForFunction((n) => scrollY > n + 45, paused);
+    await p.mouse.wheel(0, 100);
+    await p.waitForSelector('#auto[aria-pressed="false"]');
+    await p.waitForTimeout(200);
+    await scrub(p, 2);
+    await chapter(p, 2);
     await p.click('#audio');
     assert.equal(await p.getAttribute('#audio', 'aria-pressed'), 'true');
     await p.click('#audio');
@@ -65,6 +84,30 @@ try {
       start.every((v, i) => Math.abs(v - back[i]) <= 1),
       'Rewind must restore every pixel within one color level',
     );
+    if (width === 1440) {
+      await scrub(p, 2.635);
+      await p.press('#action', 'Enter');
+      await p.waitForFunction(() => document.querySelector('#caption').hasAttribute('data-cut'));
+      await p.keyboard.press('Escape');
+      for (const [x, index, done] of [
+        [2.85, 2, true],
+        [2.87, 3, false],
+      ]) {
+        await scrub(p, x);
+        await chapter(p, index, done);
+        assert.equal(await p.locator('#action:focus-visible').count(), 1);
+        assert.equal(
+          await p.locator('.buttons').evaluate((el) => getComputedStyle(el).opacity),
+          '1',
+        );
+        assert.equal(
+          await p.locator('#headline').evaluate((el) => getComputedStyle(el).opacity),
+          '0',
+        );
+      }
+      await scrub(p, 2);
+      await chapter(p, 2);
+    }
     await p.click('#more');
     await p.click('#notes summary');
     await p.keyboard.press('Escape');
@@ -117,6 +160,16 @@ try {
     }
     await p.locator('.souvenir:visible').first().click();
     await p.waitForFunction(() => location.hash !== '#return');
+    await scrub(p, 11.79);
+    await p.click('#auto');
+    await chapter(p, 12);
+    await p.waitForSelector('#auto[aria-pressed="false"]');
+    assert.ok(await p.evaluate(() => scrollY >= document.body.scrollHeight - innerHeight - 1));
+    await p.click('#auto');
+    await chapter(p, 0);
+    await p.click('#index');
+    assert.equal(await p.getAttribute('#auto', 'aria-pressed'), 'false');
+    await p.keyboard.press('Escape');
     await visit('return');
     await chapter(p, 12);
     await p.click('#action');
@@ -126,8 +179,11 @@ try {
     await p.setViewportSize({ width: 844, height: 390 });
     await chapter(p, 11);
     await p.click('#audio');
+    await p.click('#auto');
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.waitForSelector('#book:visible');
+    assert.ok(await p.isHidden('#auto'));
+    assert.equal(await p.getAttribute('#auto', 'aria-pressed'), 'false');
     assert.equal(await p.getAttribute('#audio', 'aria-pressed'), 'false');
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.waitForSelector('#player:visible');

@@ -25,7 +25,7 @@ export function lens(width, height, index, t, cut) {
   const [fx, fy] = chapters[index].focus;
   const stacked = width <= height || (width <= 760 && height > 590);
   const base = Math.max(width / 1672, (height * (stacked ? 0.6 : 1)) / 941);
-  const zoom = [0.23, 0.13, 0.5, 0.15, 0.11, 0.08, 0.17, 0.09, 0.11, 0.09, 0.1, 0.36, 0][index];
+  const zoom = [0.18, 0.09, 0.22, 0.14, 0.11, 0.08, 0.17, 0.09, 0.11, 0.09, 0.05, 0.21, 0][index];
   const scale = base * (1 + zoom * t + 0.075 * Math.sin(cut * Math.PI));
   const anchorX = stacked ? 0.5 : 0.67;
   const anchorY = stacked ? 0.295 : 0.475;

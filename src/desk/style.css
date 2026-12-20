@@ -777,12 +777,46 @@ footer {
     font-size: 24px;
   }
 }
-#caption[data-cut] {
-  text-shadow:
-    0 1px 5px #000,
-    0 1px 12px #000;
+#caption[data-cut],
+#caption[data-cut] button {
+  pointer-events: none;
 }
-
+#auto {
+  justify-content: center;
+  min-width: 106px;
+  border: 1px solid #ffc56999;
+  border-radius: 28px;
+  background: #0c0a08aa;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffdf9a;
+}
+#auto[aria-pressed='true'],
+#auto:hover {
+  background: #ffc569;
+  color: #160e08;
+  text-shadow: none;
+}
+#auto span:first-child {
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  #auto {
+    position: fixed;
+    top: max(60px, calc(51px + env(safe-area-inset-top)));
+    right: var(--pad);
+    min-width: 94px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #auto {
+    position: static;
+    min-width: 91px;
+  }
+}
 #player[inert] #caption,
 #player[inert] #controls,
 #player[inert] #spots {
@@ -796,4 +830,10 @@ footer {
   place-items: center;
   background: #0b0809a8;
   color: var(--gold);
+}
+#caption > * {
+  opacity: var(--reveal, 1);
+}
+#caption > :has(:focus-visible) {
+  opacity: 1;
 }

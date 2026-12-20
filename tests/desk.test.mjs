@@ -55,3 +55,54 @@ test('chapter focal points stay inside the lens in desktop and phone crops', () 
     }
   }
 });
+
+import { positionAt, timeAt, duration } from '../src/desk/playback.js';
+import { PerspectiveCamera } from 'three';
+import { track } from '../src/desk/transitions.js';
+
+test('autoplay stays reversible and gives every story a reading interval', () => {
+  assert.equal(positionAt(-1), 0);
+  assert.equal(positionAt(duration + 1), last);
+  for (let i = 0; i < last; i++) {
+    assert.ok(timeAt(i + 0.53) - timeAt(i) > 4000);
+    assert.ok(timeAt(i + 0.72) - timeAt(i + 0.55) > 4000);
+    assert.ok(timeAt(i + 1) - timeAt(i + 0.72) > 3000);
+    for (let j = 0; j <= 100; j++) {
+      const x = i + j / 100;
+      assert.ok(Math.abs(positionAt(timeAt(x)) - x) < 1e-8);
+    }
+  }
+});
+test('the same camera path crosses each caption handoff and chapter boundary in both directions', () => {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+  ]) {
+    const pose = (x) => {
+      const camera = new PerspectiveCamera(33, 1672 / 941, 6, 10500);
+      const { position } = track(camera, frame(x), w, h);
+      return { camera, position };
+    };
+    for (let i = 0; i < last; i++) {
+      for (const boundary of [0.86, 1]) {
+        const x = i + boundary,
+          a = pose(x - 0.000001),
+          b = pose(x + 0.000001);
+        assert.ok(a.camera.position.distanceTo(b.camera.position) < 0.05);
+        assert.ok(a.camera.quaternion.angleTo(b.camera.quaternion) < 0.0001);
+        assert.ok(
+          a.camera.projectionMatrix.elements.every(
+            (n, j) => Math.abs(n - b.camera.projectionMatrix.elements[j]) < 0.0001,
+          ),
+        );
+      }
+      const mid = pose(i + 0.86);
+      assert.ok(Math.abs(mid.position - (i + 0.5)) < 0.00001);
+      const from = pose(i),
+        to = pose(i + 1);
+      assert.ok(from.position < mid.position && to.position > mid.position);
+      assert.ok(mid.camera.position.z > from.camera.position.z);
+    }
+  }
+});

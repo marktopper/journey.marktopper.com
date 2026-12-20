@@ -2,6 +2,7 @@ import { chapters, number } from './chapters.js';
 import { objects } from './spots.js';
 import { play, extras } from './play.js';
 import { frame, last, ease } from './timeline.js';
+import { positionAt, timeAt, duration } from './playback.js';
 import { sound } from './sound.js';
 
 const $ = (s) => document.querySelector(s);
@@ -45,9 +46,46 @@ const reading = () => readingInitially() || broken;
 function request() {
   if (!raf) raf = requestAnimationFrame(render);
 }
+const auto = $('#auto');
+let playing = false,
+  elapsed = 0,
+  previousTime;
+function setPlaying(value) {
+  playing = value;
+  previousTime = undefined;
+  auto.setAttribute('aria-pressed', String(value));
+  auto.setAttribute('aria-label', value ? 'Pause autoplay' : 'Autoplay');
+  auto.title = value ? 'Pause autoplay' : 'Play from here';
+  auto.firstElementChild.textContent = value ? 'Ⅱ' : '▶';
+  auto.lastElementChild.textContent = value ? 'Pause' : 'Autoplay';
+  if (value) request();
+}
 function cancel() {
   animation = null;
+  if (playing) setPlaying(false);
 }
+auto.onclick = () => {
+  if (playing) {
+    cancel();
+    return;
+  }
+  if (!stage || reading() || current < 0) return;
+  cancel();
+  if (scrollY / step >= last - 0.001) move(0);
+  elapsed = timeAt(scrollY / step);
+  setPlaying(true);
+};
+function advance(now) {
+  if (!playing) return;
+  if (previousTime !== undefined && !player.inert) {
+    elapsed = Math.min(duration, elapsed + Math.min(180, now - previousTime));
+  }
+  previousTime = now;
+  scrollTo(0, positionAt(elapsed) * step);
+  if (elapsed >= duration) setPlaying(false);
+  else if (!player.inert) request();
+}
+
 // Only the requested scene owns a deadline. Returning to a cached frame or
 // picking a different destination cancels the previous request's fallback.
 function stopWaiting() {
@@ -107,9 +145,13 @@ function caption(i, done) {
 function render(now) {
   raf = 0;
   if (!stage || reading()) return;
-  if (animation) {
+  advance(now);
+  if (animation && !player.inert) {
     const { origin, end, start, duration } = animation;
-    const intended = origin + (end - origin) * ease((now - start) / duration);
+    const f = ease((now - start) / duration);
+    const intended = animation.route
+      ? positionAt(timeAt(origin) + (timeAt(end) - timeAt(origin)) * f)
+      : origin + (end - origin) * f;
     scrollTo(0, intended * step);
     if (now - start >= duration) animation = null;
     else request();
@@ -120,8 +162,13 @@ function render(now) {
   let scene;
   try {
     scene = stage.draw(state);
-    if (!scene) {
-      if (!broken) waitForFrame(state.index);
+    if (scene?.error) {
+      fail(scene.error, scene.index);
+      return;
+    }
+    if (!scene || scene.pending !== undefined) {
+      if (animation) animation.waitingSince ??= now;
+      if (!broken) waitForFrame(scene?.pending ?? state.index);
       return;
     }
   } catch (error) {
@@ -129,13 +176,23 @@ function render(now) {
     return;
   }
   if (player.inert) {
+    if (animation?.waitingSince !== undefined) {
+      animation.start += now - animation.waitingSince;
+      delete animation.waitingSince;
+      request();
+    }
     stopWaiting();
     player.inert = false;
+    auto.hidden = false;
+    if (playing) {
+      previousTime = undefined;
+      request();
+    }
     $('#read').href = '?read' + anchor(state.index);
   }
   html.classList.remove('starting');
   caption(state.index, state.done);
-  spots(scene, state.index === last);
+  spots(scene);
   if (previousFocus) {
     if (document.activeElement === document.body && !$('dialog[open]')) {
       const target = previousFocus.matches(':disabled,[hidden]') ? $('#action') : previousFocus;
@@ -143,7 +200,9 @@ function render(now) {
     }
     previousFocus = undefined;
   }
-  $('#caption').toggleAttribute('data-cut', state.cut > 0.06 && state.cut < 0.94);
+  const opacity = 1 - ease(state.cut, 0.03, 0.35) + ease(state.cut, 0.65, 0.97);
+  $('#caption').style.setProperty('--reveal', String(opacity));
+  $('#caption').toggleAttribute('data-cut', opacity < 0.15);
   $('#progress').style.transform = 'scaleX(' + (0.5 + position) / chapters.length + ')';
 }
 function move(destination, duration = 0) {
@@ -166,7 +225,8 @@ function resize() {
   const before = scrollY / step;
   step = unit();
   document.body.style.height = step * last + innerHeight + 'px';
-  move(before);
+  scrollTo(0, before * step);
+  request();
 }
 function fail(error, index = here()) {
   if (broken) return;
@@ -193,7 +253,7 @@ async function mode() {
     player.hidden = true;
     book.hidden = false;
     document.body.style.height = '';
-    $('#audio').hidden = $('#read').hidden = true;
+    auto.hidden = $('#audio').hidden = $('#read').hidden = true;
     $('#play').hidden = reduced.matches || broken;
     $('#play').href = '/desk/' + (location.hash || '');
     $('#index').hidden = false;
@@ -248,12 +308,19 @@ $('#more').onclick = () => {
 };
 $('#action').onclick = () => {
   if (current === last) jump(0);
-  else if (completed) move(current + 1, 1250);
+  else if (completed) move(current + 1, 2550);
   else move(current + 0.635, 2050);
 };
 $('#rewind').onclick = () => move(current, 1250);
-$('#next').onclick = () => jump(current + 1);
-$('#prev').onclick = () => jump(current - 1);
+function neighboring(i) {
+  if (!chapters[i]) return;
+  // Preserve the starting chapter for Back, and move within the new entry.
+  history.pushState(null, '', anchor(current));
+  move(i, Math.max(1450, Math.abs(timeAt(i) - timeAt(scrollY / step)) * 0.245));
+  animation.route = true;
+}
+$('#next').onclick = () => neighboring(current + 1);
+$('#prev').onclick = () => neighboring(current - 1);
 
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -265,14 +332,24 @@ document.addEventListener('click', (e) => {
   jump(i);
 });
 window.addEventListener('keydown', (e) => {
+  if (e.target === auto && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === 'Escape' || e.key === 'Tab') cancel();
   if (e.ctrlKey || e.altKey || e.metaKey || $('dialog[open]') || player.hidden || player.inert)
     return;
   if ([' ', 'Home', 'End', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown'].includes(e.key)) cancel();
   if (e.key === 'ArrowRight') jump(current + 1);
   if (e.key === 'ArrowLeft') jump(current - 1);
 });
-for (const event of ['pointerdown', 'touchstart', 'wheel'])
+function takeOver(e) {
+  if (!auto.contains(e.target) && !$('#audio').contains(e.target)) cancel();
+}
+for (const event of ['pointerdown', 'touchstart'])
+  window.addEventListener(event, takeOver, { passive: true });
+for (const event of ['wheel', 'touchmove', 'pagehide'])
   window.addEventListener(event, cancel, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancel();
+});
 window.addEventListener('scroll', request, { passive: true });
 window.addEventListener('resize', resize);
 window.addEventListener('hashchange', () => jump(here(), false));
