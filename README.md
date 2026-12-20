@@ -33,3 +33,17 @@ The public edition uses its own typeset signs, mug and Friday drink. Company and
 ## Browser checks
 
 With the production preview running on port 4321, run `npm run test:browser` in a second terminal. The default uses installed Google Chrome. For a Playwright browser, run `npx playwright install firefox` then `ENGINE=firefox npm run test:browser`. Substitute webkit or chromium for other engines.
+
+## City in Motion
+
+Open `/metropolis/` to follow Mark through a fictional Copenhagen. The root route still hosts the bicycle ride. The new route has eleven chapters, with all 21 source stories and public links in Project and the reading edition at `/metropolis/?read`.
+
+Scroll or swipe in either direction to move. The route switches between walking, running, cycling, driving and flying at fixed handoffs. Autoplay follows the same path. Wheel, swipe or keyboard navigation returns control to you. Use the map or the arrow buttons for chapter navigation. Use the contextual button to enter and interact. The **E** shortcut works when focus is on a control inside the city, such as Next or Project.
+
+- In `/metropolis/#vigo`, collect order 42.
+- In `/metropolis/#patches`, review the café’s illustrative backport.
+- In `/metropolis/#eupry`, check the lab reading.
+
+The places, ads, travel and sample records are illustrations. Nothing is submitted. The browser builds the models from geometry in `src/metropolis`. Edit the route and chapter copy in `story.js`, vehicles in `travel.js`, architecture in `streets.js` and interiors in `venues.js`. Motion preferences and WebGL loss switch to HTML reading mode.
+
+Run `npm ci`, `npm run build`, `npm test` and `npm run preview`. From another terminal run `npm run test:preview` with Chrome installed. Set JOURNEY_URL for a different local port. Three.js is distributed under the MIT license. See credits/Three.txt.
