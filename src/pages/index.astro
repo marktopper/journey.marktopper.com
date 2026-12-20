@@ -10,6 +10,7 @@ import '../styles/seasons.css';
 import '../styles/ride.css';
 import { position } from '../city/route.js';
 import { lane } from '../city/north.js';
+import { projects, cues } from '../city/projects.js';
 import { districts, stops } from '../story.js';
 ---
 
@@ -90,6 +91,12 @@ import { districts, stops } from '../story.js';
                       : 'url(/art/copenhagen/foreground.svg),url(/art/copenhagen/quays.svg)',
                 }}
               ></div>
+              <div class="ride-caption">
+                <small>{String(i + 1).padStart(2, '0')} / {stops.length}　✦　{districts[s.district]}</small>
+                <h2>{projects[s.slug][0]}</h2>
+                <p>{projects[s.slug][1]}</p>
+                {cues[s.slug] && <span class="cue-result" role="status" aria-live="polite" aria-atomic="true"></span>}
+              </div>
               <small>
                 {String(i + 1).padStart(2, '0')} / {stops.length}　✦　{districts[s.district]}
               </small>
@@ -141,6 +148,15 @@ import { districts, stops } from '../story.js';
                 }
               </noscript>
               <div class="steps">
+                {cues[s.slug] && (
+                  <button
+                    class="see-work"
+                    data-metres={cues[s.slug][1]}
+                    data-label={cues[s.slug][0]}
+                    data-result={cues[s.slug][2]}
+                  >{cues[s.slug][0]}</button>
+                )}
+                <button class="open-story">Story <span aria-hidden="true">＋</span></button>
                 <a href={'#' + (stops[i - 1]?.slug || 'home')} aria-label="Previous stop">
                   ←
                 </a>
@@ -188,7 +204,7 @@ import { districts, stops } from '../story.js';
       <a href="#home">Studio</a>
       {stops.map((s, i) => (
         <a href={'#' + s.slug}>
-          {i + 1}　{s.title}
+          {i + 1}　{projects[s.slug][0] === s.title ? s.title : projects[s.slug][0] + ' · ' + s.title}
         </a>
       ))}
       <a href="#arrival">End of the ride</a>

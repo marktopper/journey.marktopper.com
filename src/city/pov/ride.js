@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { cameraTurn, insideAirport } from './work.js';
 import { kit } from './meshes.js';
 import { city } from './city.js';
 import { lights } from './lights.js';
@@ -35,23 +36,31 @@ export function createRide(canvas) {
       const ratio = Math.min(devicePixelRatio, 1.6, Math.sqrt(1800000 / (w * h)));
       renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
       camera.aspect = w / h;
-      const size = Math.min(0.65, camera.aspect * 0.52);
+      const portrait = camera.aspect < 0.94;
+      camera.fov = portrait ? 86 : 68;
+      const size = Math.min(0.563, camera.aspect * (portrait ? 0.81 : 0.52));
       bars.scale.setScalar(size);
-      bars.position.set(0, -0.565, -1);
+      const stacked = w <= 550 || (w <= 1020 && h > 500);
+      // Leave space for the text and controls below the bell on short phones.
+      const rise = stacked && h > 500 ? Math.min(0.22, Math.max(0, (740 - h) / 800)) : 0;
+      bars.position.set(0, stacked ? (portrait ? -0.441 : -0.36) + rise : -0.565, -1);
       camera.updateProjectionMatrix();
     }
     const s = metres(at);
+    canvas.parentElement.classList.toggle('indoors', insideAirport(s));
     camera.position.set(center(s) + 0.48, 1.58, -s);
-    camera.rotation.set(-0.073, -bearing(s + 3), 0, 'YXZ');
+    const glance = cameraTurn(s, camera.aspect);
+    camera.rotation.set(-0.04, -bearing(s + 3) + glance, 0, 'YXZ');
     bars.rotation.z = (bearing(s + 6) - bearing(s)) * 0.44;
-    bars.rotation.y = (bearing(s + 6) - bearing(s)) * 0.8;
+    bars.rotation.y = (bearing(s + 6) - bearing(s)) * 0.8 - glance * 0.4;
+    bars.position.x = glance * 0.173;
     dome.position.copy(camera.position);
     dome.material.uniforms.night.value = +night;
     scene.fog.color.set(night ? 0x403665 : 0xffaa85);
     fill.color.set(night ? 0x7d80cd : 0xffeafa);
     sun.color.set(night ? 0xa38bb2 : 0xffd597);
     sun.intensity = night ? 0.59 : 2.1;
-    cull(s, document.body.dataset.season);
+    cull(s, document.body.dataset.season, camera.aspect);
     glow(s, night);
     renderer.render(scene, camera);
   }

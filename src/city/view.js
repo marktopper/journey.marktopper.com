@@ -2,26 +2,54 @@
 export function rideView(stage, request) {
   const button = document.querySelector('#view');
   const start = document.querySelector('#ride3d');
-  const wide = document.querySelector('#wide');
+  const close = document.querySelector('#close-story');
+  const screen = document.querySelector('#screen');
+  const notes = document.querySelector('.notes');
   const status = document.querySelector('#view-status');
   const fromUrl = () => new URL(location.href).searchParams.get('view') === '3d';
   let ride,
     enabled = false,
     loading = false,
     wanted = fromUrl();
-  function expand(on) {
-    stage.classList.toggle('wide', on);
-    wide.textContent = on ? 'Show story' : 'Hide story';
-    request();
+  function story(open, focus = false) {
+    stage.classList.toggle('story-open', open);
+    close.hidden = !open;
+    const active = notes.querySelector('.active');
+    if (active) {
+      active.scrollTop = 0;
+      if (focus)
+        (open ? active : active.querySelector('.open-story')).focus({ preventScroll: true });
+    }
   }
   function show(active) {
     stage.classList.toggle('first-person', active);
-    wide.hidden = !active;
-    if (!active) expand(false);
+    screen.hidden = !active || !document.fullscreenEnabled;
+    if (!active) {
+      story(false);
+      if (document.fullscreenElement === document.documentElement)
+        document.exitFullscreen().catch(() => {});
+    }
     if (active) status.textContent = '';
     button.textContent = active ? 'Classic view' : 'Ride in 3D';
     request();
   }
+  screen.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      status.textContent = 'Browser fullscreen unavailable.';
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    const label = document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen';
+    screen.title = label;
+    screen.setAttribute('aria-label', label);
+    request();
+  });
+  notes.addEventListener('click', (e) => {
+    if (e.target.closest('.open-story')) story(true, true);
+  });
   function save(on) {
     wanted = on;
     const url = new URL(location.href);
@@ -73,9 +101,14 @@ export function rideView(stage, request) {
     document.querySelector('.intro .cta').click();
   };
   button.onclick = () => choose(!wanted);
-  wide.onclick = () => expand(!stage.classList.contains('wide'));
+  close.onclick = () => story(false, true);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) expand(false);
+    if (
+      e.key === 'Escape' &&
+      stage.classList.contains('story-open') &&
+      !document.querySelector('dialog[open]')
+    )
+      story(false, true);
   });
   document.addEventListener('season-change', request);
   window.addEventListener('popstate', () => {
@@ -88,8 +121,21 @@ export function rideView(stage, request) {
       enabled = paced;
       refresh();
     },
+    revealSide() {
+      if (!stage.classList.contains('first-person')) return;
+      const side = notes.querySelector('.active [data-side]');
+      if (!side) return;
+      story(true);
+      side.focus({ preventScroll: true });
+      // Expanded field notes can push the action below the scrollable panel.
+      const panel = side.closest('.active');
+      panel.scrollTop += Math.max(
+        0,
+        side.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 8,
+      );
+    },
     restore() {
-      if (stage.classList.contains('wide')) expand(false);
+      if (stage.classList.contains('story-open')) story(false);
     },
     draw(at, night) {
       if (!ride || !enabled || !wanted) return false;

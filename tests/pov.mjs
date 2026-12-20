@@ -42,21 +42,76 @@ try {
     await p.waitForTimeout(1250);
     const back = await frame();
     assert.ok(back.equals(before), 'camera did not return to first frame');
+    // The school fills the phone view. The contest has a tree in both frames.
+    await p.click('#map');
+    await p.click('#desktop [href="#contest"]');
+    await p.waitForSelector('#contest.active');
+    const summer = await frame();
     // Returning from the back-forward cache rechecks the Copenhagen calendar.
     await p.evaluate(() => {
-      history.replaceState(null, '', '?season=blossom&view=3d#school');
+      history.replaceState(null, '', '?season=blossom&view=3d#contest');
       window.dispatchEvent(new Event('pageshow'));
     });
     await p.waitForSelector('body[data-season="blossom"]');
-    assert.ok(!before.equals(await frame()), 'spring trees kept summer foliage');
+    assert.ok(!summer.equals(await frame()), 'spring trees kept summer foliage');
+    await p.click('#map');
+    await p.click('#desktop [href="#school"]');
     for (const stop of stops) {
       await p.waitForSelector('#' + stop.slug + '.active');
+      assert.ok(await p.locator('.active .ride-caption').isVisible(), stop.slug);
+      const box = await p.locator('.pov').boundingBox();
+      assert.ok(
+        Math.abs(box.x) < 1 &&
+          Math.abs(box.y) < 1 &&
+          Math.abs(box.width - width) < 1 &&
+          Math.abs(box.height - p.viewportSize().height) < 1,
+        JSON.stringify(box),
+      );
+      if (['airport', 'vigo', 'patches'].includes(stop.slug)) {
+        const cue = p.locator('.active .see-work');
+        const trigger = async () => {
+          if (width === 390) await cue.tap();
+          else await cue.press('Enter');
+        };
+        const position = await p.evaluate(() => scrollY);
+        await trigger();
+        if (stop.slug === 'airport') await p.keyboard.press('Shift');
+        await p.waitForSelector('.active [data-rewind]');
+        assert.ok((await p.evaluate(() => scrollY)) > position);
+        const result = p.locator('.active .ride-caption [role=status]');
+        await p.waitForSelector('.active .cue-result:not(:empty)', { state: 'attached' });
+        assert.match(
+          await result.innerText(),
+          { airport: /A4 to B8/, vigo: /order 42/, patches: /fix applied/ }[stop.slug],
+        );
+        await result.evaluate((el) => {
+          const observer = new MutationObserver(() => {
+            if (!el.textContent.startsWith('Rewound')) return;
+            el.dataset.announcedAt = String(scrollY);
+            observer.disconnect();
+          });
+          observer.observe(el, { childList: true });
+        });
+        await trigger();
+        await p.waitForFunction((y) => Math.abs(scrollY - y) < 2, position);
+        await p.waitForSelector('.active .see-work:not([data-rewind])');
+        await p.waitForSelector('.active .cue-result[data-announced-at]', { state: 'attached' });
+        assert.ok(Math.abs(Number(await result.getAttribute('data-announced-at')) - position) < 2);
+        assert.match(await result.innerText(), /Rewound/);
+      }
       if (stop.slug === 'airport') {
-        await p.click('#wide');
-        await p.waitForSelector('.wide');
-        assert.equal(await p.locator('.notes').isVisible(), false);
+        if (await p.isVisible('#screen')) {
+          await p.click('#screen');
+          await p.waitForFunction(() => !!document.fullscreenElement);
+          await p.click('#screen');
+          await p.waitForFunction(() => !document.fullscreenElement);
+        }
+        await p.click('.active .open-story');
+        await p.waitForSelector('.story-open');
+        assert.equal(await p.locator('.active .ride-caption').isVisible(), false);
+        assert.equal(await p.locator('.active > p').isVisible(), true);
         await p.keyboard.press('Escape');
-        await p.waitForSelector('#airport.active:visible');
+        await p.waitForSelector('#airport.active .open-story:focus');
         await p.click('#view');
         await p.waitForSelector('.world:visible');
         await p.waitForSelector('#airport.active');
@@ -67,23 +122,33 @@ try {
         assert.ok(!day.equals(await frame()));
       }
       if (stop.slug === 'devices') {
+        assert.equal(await p.isVisible('.active .side'), false);
+        await p.click('.active .open-story');
         await p.click('.active .side');
         await p.click('#flip');
         await p.keyboard.press('Escape');
         await p.waitForSelector('.active .side:focus');
+        await p.click('#close-story');
       }
       await p.focus('.active .steps a:last-child');
       await p.keyboard.press('Enter');
     }
     assert.equal(new URL(p.url()).hash, '#arrival');
+    await p.click('#souvenirs [href="#puzzible"]');
+    await p.waitForSelector('#puzzible .side:focus');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#tiles[open]');
+    await p.keyboard.press('Escape');
+    await p.click('#map');
+    await p.click('#desktop [href="#arrival"]');
     await p.click('#arrival .cta');
     await p.waitForSelector('.brand:focus');
     await p.goto(url + '?view=3d#tests');
     await p.waitForSelector('#tests.active');
     await p.waitForSelector('.pov:visible');
-    await p.click('#wide');
+    await p.click('.active .open-story');
     await p.setViewportSize({ width: 844, height: 390 });
-    await p.click('#wide');
+    await p.click('#close-story');
     await p.waitForSelector('#tests.active:visible');
     await p.click('#motion');
     await p.waitForSelector('#city:not([data-paced])');
@@ -107,9 +172,21 @@ try {
     await p.close();
     console.log(
       width,
-      '3D route, reversal, wide, classic, reading, night, replay and context loss passed',
+      '3D route, reversal, project cues, fullscreen, classic, reading, night, replay and context loss passed',
     );
   }
+  const small = await open(320);
+  await small.setViewportSize({ width: 320, height: 480 });
+  await small.goto(url + '?view=3d#airport');
+  await small.waitForSelector('#airport.active .ride-caption');
+  const heading = await small.locator('.active .ride-caption h2').boundingBox();
+  const action = await small.locator('.active .see-work').boundingBox();
+  assert.ok(heading.y + heading.height <= action.y);
+  await small.click('.active .open-story');
+  const close = await small.locator('#close-story').boundingBox();
+  const district = await small.locator('.active > small').boundingBox();
+  assert.ok(close.y + close.height <= district.y);
+  await small.close();
   const p = await open(390, 'reduce');
   let loads = 0;
   p.on('request', (r) => {

@@ -63,7 +63,7 @@ export function handlebars(camera) {
     );
     cylinder(x(0.056), 0, 0, 0.048, 0.018, rubber, Math.PI / 2);
   }
-  cylinder(0, -0.17, 0, 0.062, 0.28, paint);
+  cylinder(0, -0.96, 0, 0.062, 1.86, paint);
   cylinder(0, -0.064, 0, 0.068, 0.035, brass);
   cylinder(0, 0, 0, 0.071, 0.089, metal);
   cylinder(0, 0.046, 0, 0.032, 0.01, rubber);

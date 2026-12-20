@@ -46,7 +46,7 @@ export function followCity() {
     last,
     turns = 0,
     index = -1;
-  let marked;
+  let marked, pendingCue;
   function markChapter(i) {
     if (i === marked) return;
     marked = i;
@@ -84,6 +84,7 @@ export function followCity() {
           : undefined;
     const before = rect.top > header() + 1;
     const after = rect.bottom <= header() + 2;
+    document.body.classList.toggle('on-road', paced && !before && !after);
     if (!paced) {
       const current = chapters.findIndex((c) => c.getBoundingClientRect().bottom > header());
       if (current >= 0) {
@@ -146,10 +147,27 @@ export function followCity() {
       }
     const next = stops.findLastIndex((s) => at >= s.at - 0.01);
     if (next !== index) {
+      pendingCue = undefined;
       city.querySelector('.active')?.classList.remove('active');
       index = Math.max(0, next);
       chapters[index].classList.add('active');
       chapters[index].scrollTop = 0;
+    }
+    const cue = chapters[index].querySelector('.see-work');
+    if (cue && stage.classList.contains('first-person')) {
+      const end = stops[index].at + 5 * Number(cue.dataset.metres);
+      const rewind = at >= end - 0.25;
+      cue.toggleAttribute('data-rewind', rewind);
+      const label = rewind ? 'Rewind' : cue.dataset.label;
+      if (cue.textContent !== label) {
+        cue.textContent = label;
+        chapters[index].querySelector('.cue-result').textContent = '';
+      }
+      // Wait for both the scroll and camera to settle before reporting an outcome.
+      if (pendingCue && Math.abs(scrollY - pendingCue.y) < 1 && at === target) {
+        chapters[index].querySelector('.cue-result').textContent = pendingCue.message;
+        pendingCue = undefined;
+      }
     }
     markChapter(before ? -1 : after ? stops.length : index);
     if (at !== target || Math.abs(turn) > 0.01) request();
@@ -158,6 +176,7 @@ export function followCity() {
     if (!frame) frame = requestAnimationFrame(render);
   }
   function jump(id, focus = true) {
+    pendingCue = undefined;
     viewMode.restore();
     const el = document.getElementById(id);
     if (!el) return;
@@ -182,6 +201,7 @@ export function followCity() {
     if (focus) (el.id === 'home' ? $('.brand') : el).focus({ preventScroll: true });
   }
   function layout() {
+    pendingCue = undefined;
     const old = paced;
     const changedWidth = layoutWidth !== innerWidth;
     layoutWidth = innerWidth;
@@ -220,18 +240,37 @@ export function followCity() {
   // A direct chapter link may settle before the rider sprites arrive.
   for (const image of city.querySelectorAll('.helmet, .jacket'))
     image.addEventListener('load', request);
+  // Non-scrolling input such as Shift or Tab must not silence an action.
+  document.addEventListener('scrollend', () => {
+    if (pendingCue && Math.abs(scrollY - pendingCue.y) >= 1) pendingCue = undefined;
+  });
   document.addEventListener('motion-change', layout);
   window.addEventListener('resize', layout);
   window.addEventListener('scroll', request, { passive: true });
   $('#light').addEventListener('click', request);
   $('#review').onclick = $('#map').onclick = () => $('#desktop').showModal();
   document.addEventListener('click', (e) => {
+    const cue = e.target.closest('.see-work');
+    if (cue && paced) {
+      const offset = cue.hasAttribute('data-rewind') ? 0 : 5 * Number(cue.dataset.metres);
+      const target = stops[index].at + offset;
+      const top = city.getBoundingClientRect().top - header() + distance(target) * scale + 2;
+      chapters[index].querySelector('.cue-result').textContent = '';
+      pendingCue = {
+        y: scrollY + top,
+        message: offset ? cue.dataset.result : 'Rewound to the start of this scene.',
+      };
+      scrollBy({ top, behavior: 'smooth' });
+      request();
+      return;
+    }
     const link = e.target.closest('a[href^="#"]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     link.closest('dialog')?.close();
     history.pushState(null, '', link.hash);
     jump(link.hash.slice(1));
+    if (link.closest('#souvenirs')) viewMode.revealSide();
   });
   window.addEventListener('hashchange', () => jump(location.hash.slice(1) || 'home'));
   streets();

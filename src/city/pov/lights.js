@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { insideAirport, storefrontZone } from './work.js';
 import { center } from './road.js';
 
 // Shared falloff for the lanterns and the pool of light below each one.
@@ -41,7 +42,13 @@ export function lights(scene) {
       const [halo, pool] = lamps[i];
       const side = index % 2 ? 1 : -1;
       const x = center(at) + side * 2.65;
-      const alpha = index % 4 === 0 ? 0 : Math.min(1, Math.max(0, (40 - at + s) / 14));
+      const alpha =
+        index % 4 === 0 ||
+        insideAirport(at) ||
+        insideAirport(at + 4) ||
+        (side < 0 && storefrontZone(at))
+          ? 0
+          : Math.min(1, Math.max(0, (40 - at + s) / 14));
       halo.material.opacity = alpha * (night ? 0.83 : 0.44);
       halo.position.set(x, 3.54, -at + 0.31);
       halo.scale.setScalar(2.6);

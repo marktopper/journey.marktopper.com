@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { center, bearing, bridge, end } from './road.js';
+import { work, storefrontZone, insideAirport } from './work.js';
+
 import { landmarks } from './landmarks.js';
 
 const iron = 0x25203b,
@@ -150,15 +152,18 @@ function block(kit, scene, start) {
       house(batch, x - 29, s + 4, 7.9, 10 + (i % 3) * 2, i);
       box(iron, x - 36, -0.48, z, 24, 1.12, 8.02);
     }
+    const shop = storefrontZone(s + 4),
+      hall = insideAirport(s + 4) || insideAirport(s + 8);
     if (!cross) {
       box(0x685069, x - 15, -0.57, z, 34, 1.1, 8.02);
-      house(batch, x - 10, s + 4, 7.78, 8 + ((i * 7) % 3) * 2.5, i);
-      if (i % 3 === 1) tree(batch, x - 3.74, s + 4, i);
+      house(batch, x - (shop ? 19 : 10), s + 4, 7.78, 8 + ((i * 7) % 3) * 2.5, i);
+      if (shop && i % 2) tree(batch, x - 12, s + 4, i);
+      if (!shop && i % 3 === 1) tree(batch, x - 3.74, s + 4, i);
       if (i % 4 === 0) boat(batch, x + 8, s + 4, i);
       if (i % 4 === 2) tree(batch, x + 3.33, s + 4, i);
-    } else if (i % 2 === 0) span(batch, x, s + 4, 2.73, 5.64);
-    if (i % 2 === 1) lantern(batch, x + 2.65, s + 4);
-    if (i % 4 === 2) lantern(batch, x - 2.65, s + 4);
+    } else if (!hall && i % 2 === 0) span(batch, x, s + 4, 2.73, 5.64);
+    if (!hall && i % 2 === 1) lantern(batch, x + 2.65, s + 4);
+    if (!shop && !hall && i % 4 === 2) lantern(batch, x - 2.65, s + 4);
     if (i % 5 === 0) {
       box(iron, x + 28, -0.48, z, 7, 1.12, 6);
       tower(batch, x + 28, s + 4, i);
@@ -186,7 +191,8 @@ function block(kit, scene, start) {
       function strip(dx, y, w, h, d, c) {
         box(c, mid + dx, y, -a, w, h, d, 0, yaw);
       }
-      strip(0, -0.12, 4, 0.24, 1.16, cross ? 0x99624d : 0x874c5a);
+      const indoors = insideAirport(a);
+      strip(0, -0.12, 4, 0.24, 1.16, indoors ? 0x316679 : cross ? 0x99624d : 0x874c5a);
       if (!cross) strip(-3.55, -0.34, 1.7, 0.67, 1.18, 0x685069);
       if (!cross) {
         const seam = Math.sin(a * 3.43);
@@ -199,12 +205,12 @@ function block(kit, scene, start) {
         for (const k of [-1, 1])
           box(cream, mid + 0.89 + k * 0.11, 0.008, -a - 0.28, 0.08, 0.006, 0.42, 0, yaw + k * 0.61);
       }
-      if (cross) strip(0, 0.004, 3.98, 0.004, 0.019, iron);
+      if (cross && !indoors) strip(0, 0.004, 3.98, 0.004, 0.019, iron);
       for (const sign of [-1, 1]) {
         strip(sign * 1.84, 0.006, 0.057, 0.006, 1.15, cream);
         strip(sign * 2.53, -0.093, 1.1, 0.24, 1.17, 0x795b77);
         strip(sign * 2.07, 0.037, 0.14, 0.08, 1.17, cream);
-        if (sign === 1 || cross) {
+        if (!indoors && (sign === 1 || cross)) {
           if (!cross) strip(3.43, -0.44, 1, 0.91, 1.19, 0x58435b);
           const edge = sign * (cross ? 2.89 : 3.74);
           for (const y of [0.34, 0.87]) strip(edge, y, 0.061, 0.061, 1.15, rail);
@@ -224,8 +230,9 @@ export function city(kit, scene) {
   const blocks = [];
   for (let s = 0; s < end + 120; s += 40) blocks.push(block(kit, scene, s));
   const place = landmarks(kit, scene);
+  const projects = work(kit, scene);
   let previous = null;
-  return (s, season) => {
+  return (s, season, aspect) => {
     if (previous !== season) {
       const leaf =
         season === 'blossom'
@@ -237,6 +244,7 @@ export function city(kit, scene) {
       previous = season;
     }
     place(s);
+    projects(s, aspect);
     blocks.forEach((g, i) => (g.visible = i * 40 < s + 110 && i * 40 + 40 > s - 15));
   };
 }

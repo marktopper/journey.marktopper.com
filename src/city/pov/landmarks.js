@@ -1,30 +1,8 @@
 import * as T from 'three';
 import { center, metres } from './road.js';
+
 import { stops } from '../../story.js';
 
-export const destinations = {
-  school: 'Roskilde',
-  teach: 'Skolen',
-  debug: 'PHP',
-  devices: 'Larapack',
-  company: 'Ulties',
-  vigo: 'Vigo',
-  team: 'Bærnholdt',
-  voyager: 'Voyager',
-  hooks: 'Hooks',
-  airport: 'CPH',
-  puzzible: 'Puzzible',
-  lamps: 'Stationen',
-  patches: 'GetPatched',
-  cases: 'HackerOS',
-  exchange: 'SCAYLE',
-  shipper: 'Shipper',
-  contest: 'Capture IT',
-  credentials: 'PHP',
-  tests: 'TestParity',
-  outcall: 'Outcall',
-  eupry: 'Eupry',
-};
 const iron = 0x251d36,
   red = 0xb5382e,
   ivory = 0xffe6bc,
@@ -106,17 +84,6 @@ function train({ box }, x, s) {
       box(k % 3 ? lit : iron, a + k * 1.27, 6.96, -s + 1.43, 1, 1.06, 0.14);
   }
 }
-function market({ box }, x, s) {
-  for (let j = 0; j < 3; j++) {
-    const z = -s - j * 3.4;
-    box(0x9c5b46, x, 0.47, z, 1.59, 0.94, 3.2);
-    for (let k = -1; k <= 1; k += 2) box(iron, x, 1.5, z + k * 1.52, 0.09, 2.4, 0.09);
-    for (let k = -4; k <= 4; k++) {
-      box(k % 2 ? red : ivory, x, 2.5, z + k * 0.36, 2.32, 0.17, 0.36, 0, 0, -0.17);
-      box([0xff9933, 0xe75834, 0x8eaa4c][j], x + 0.5, 1.01, z + k * 0.31, 0.47, 0.3, 0.28);
-    }
-  }
-}
 function stringLights({ box, round }, x, s) {
   for (const k of [-1, 1]) box(iron, x + 3.1 * k, 2.42, -s, 0.099, 4.95, 0.099);
   for (let i = -6; i <= 6; i++) {
@@ -148,9 +115,9 @@ function flight(kit, scene) {
   finish();
   const crossing = metres(stops.find((stop) => stop.slug === 'airport').at);
   return (at) => {
-    const t = at - crossing;
+    const t = at - crossing + 10;
     plane.visible = Math.abs(t) < 26;
-    plane.position.set(center(crossing) + t * 1.9, 11.1 + t * 0.15, -crossing - 27);
+    plane.position.set(center(crossing) + t * 1.9, 13.5 + t * 0.15, -crossing - 27);
     plane.rotation.z = 0.09;
   };
 }
@@ -162,14 +129,14 @@ export function landmarks(kit, scene) {
     const group = new T.Group();
     scene.add(group);
     const b = kit.batch(group);
-    sign(group, b, destinations[slug], index, center(s), s);
+    if (slug === 'lamps') sign(group, b, 'Stationen', index, center(s), s);
     const x = center(s + 7);
-    if (slug === 'school' || slug === 'eupry') bikes(b, center(s - 3) - 4.5, s - 3);
+    if (slug === 'school' || slug === 'eupry') bikes(b, center(s + 10) - 4.5, s + 10);
     if (slug === 'hooks' || slug === 'eupry') parcel(b, center(s - 4) + 2.68, s - 4);
     if (slug === 'voyager') gate(b, x, s + 7);
     if (slug === 'lamps') train(b, x, s + 7);
-    if (slug === 'vigo' || slug === 'exchange') market(b, center(s) - 4.54, s);
-    if (['teach', 'company', 'team', 'puzzible', 'cases', 'outcall', 'eupry'].includes(slug)) {
+
+    if (['teach', 'company', 'team', 'cases', 'eupry'].includes(slug)) {
       for (let j = 0; j < 3; j++) stringLights(b, center(s + 4 + j * 4), s + 4 + j * 4);
     }
     b.finish();
